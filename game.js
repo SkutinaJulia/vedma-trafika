@@ -125,6 +125,10 @@
   const canvas = $('game');
   const ctx = canvas.getContext('2d');
 
+  const witchImg = new Image();
+  witchImg.decoding = 'async';
+  witchImg.src = 'assets/witch3d.webp';
+
   const el = {
     score: $('score'), leads: $('leads'), timer: $('timer'), timerBox: $('timerBox'),
     phaseName: $('phaseName'), budgetBox: $('budgetBox'), budgetBar: $('budgetBar'),
@@ -1343,9 +1347,9 @@
   }
 
   function showGeometry() {
-    const cs = clamp(Math.min(W / 760, H / 610), 0.72, 1.25);
+    const cs = clamp(Math.min(W / 820, H / 690), 0.68, 1.15);
     const groundY = H - clamp(H * 0.06, 24, 54);
-    return { cs, groundY, center: W / 2, cardW: 220 * cs, cardH: 112 * cs };
+    return { cs, groundY, center: W / 2, cardW: 240 * cs, cardH: 118 * cs };
   }
 
   function beginIntermission(nextPhase) {
@@ -1431,7 +1435,7 @@
       const life = rand(0.9, 1.7);
       state.particles.push({
         x: g.center + rand(-g.cardW * 0.65, g.cardW * 0.65),
-        y: g.groundY - g.cs * rand(330, 410),
+        y: g.groundY - g.cs * rand(450, 520),
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         gravity: 520,
@@ -1461,8 +1465,8 @@
         im.confettiTimer = 0.42;
         const g = showGeometry();
         burst(
-          W / 2 + rand(-g.cardW * 0.85, g.cardW * 0.85),
-          g.groundY - g.cs * rand(270, 405),
+          W / 2 + rand(-g.cardW * 0.9, g.cardW * 0.9),
+          g.groundY - g.cs * rand(350, 520),
           ['#FF3D6E', '#FFD166', '#C7A5EA', '#FF8FA3', '#FFF6F1'],
           5, 160, 0.9
         );
@@ -1768,554 +1772,180 @@
     }
   }
 
-  // ---- Мультяшная ведьмочка: рыжие волосы, чёрный плащ и шляпа, табличка над головой ----
+  // ---- 3D-глянцевая ведьмочка (готовая моделька) + объёмная табличка над головой ----
+  const WITCH_IMG_H = 430;
+  const WITCH_IMG_W = WITCH_IMG_H * (660 / 1200);
+  const WITCH_CARD_Y = -466;
+
   function getWitchPose(mode, walkPhase, danceT) {
     const p = {
-      bob: 0, sway: 0, tilt: 0, cardTilt: 0, cardLift: 3, cardSway: 0,
-      leftKick: 0, rightKick: 0, cape: 0, hair: 0, blink: false,
+      bob: 0, sway: 0, tilt: 0, cardTilt: 0, cardLift: 4, cardSway: 0,
+      sx: 1, sy: 1,
     };
     if (mode === 'walk') {
       const s = Math.sin(walkPhase * TAU);
-      p.bob = Math.abs(s) * 5;
-      p.tilt = s * 0.03;
-      p.cardTilt = -s * 0.03;
-      p.leftKick = Math.max(0, s);
-      p.rightKick = Math.max(0, -s);
-      p.cape = s * 0.8;
-      p.hair = s * 0.5;
+      const b = Math.abs(s);
+      p.bob = b * 7;
+      p.tilt = s * 0.045;
+      p.cardTilt = -s * 0.04;
+      p.cardLift = 4 + b * 3;
+      p.sy = 1 + (b - 0.5) * 0.03;
+      p.sx = 1 - (b - 0.5) * 0.02;
     } else if (mode === 'dance') {
       const beat = danceT * 2.0; // 2 удара в секунду
       const s = Math.sin(beat * TAU);
+      const b = Math.abs(s);
       const half = Math.sin(beat * TAU * 0.5);
-      p.bob = Math.abs(s) * 9;
-      p.sway = half * 10;
-      p.tilt = half * 0.045;
-      p.cardTilt = Math.sin(beat * TAU + 0.5) * 0.10;
-      p.cardLift = 3 + (0.5 + 0.5 * Math.sin(beat * TAU * 0.5 + 0.8)) * 15;
-      p.cardSway = half * 7;
-      p.leftKick = Math.max(0, s);
-      p.rightKick = Math.max(0, -s);
-      p.cape = Math.sin(beat * TAU * 2) * 0.95 + half * 0.35;
-      p.hair = half * 0.8 + s * 0.25;
-      p.blink = (danceT % 2.3) > 2.16;
+      p.bob = b * 13;
+      p.sway = half * 17 + Math.sin(beat * TAU * 2) * 3;
+      p.tilt = half * 0.105 + Math.sin(beat * TAU * 2 + 0.7) * 0.022;
+      p.cardTilt = -half * 0.10 + Math.sin(beat * TAU + 0.5) * 0.075;
+      p.cardLift = 4 + (0.5 + 0.5 * Math.sin(beat * TAU * 0.5 + 0.8)) * 14;
+      p.cardSway = half * 8;
+      p.sy = 1 + (b - 0.5) * 0.075;
+      p.sx = 1 - (b - 0.5) * 0.045;
     } else {
-      p.cape = 0.15;
-      p.hair = 0.1;
+      p.cardLift = 4;
     }
     return p;
+  }
+
+  // Глянцевая объёмная карточка раунда: толщина, блик, тиснение
+  function drawRoundCard(c, roundIndex) {
+    const hw = 120, hh = 59;
+
+    // 3D-торец и тень
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.5)';
+    c.shadowBlur = 28;
+    c.shadowOffsetY = 14;
+    rr(c, -hw + 2, -hh + 7, hw * 2, hh * 2, 20);
+    c.fillStyle = '#A91446';
+    c.fill();
+    c.restore();
+
+    // глянцевая розовая рамка
+    const borderGrad = c.createLinearGradient(-hw, -hh, hw, hh);
+    borderGrad.addColorStop(0, '#FFA6C0');
+    borderGrad.addColorStop(0.32, '#FF5C86');
+    borderGrad.addColorStop(0.72, '#FF2D62');
+    borderGrad.addColorStop(1, '#C41349');
+    rr(c, -hw, -hh, hw * 2, hh * 2, 20);
+    c.fillStyle = borderGrad;
+    c.fill();
+
+    // кремовая глянцевая середина
+    const faceGrad = c.createLinearGradient(0, -hh + 7, 0, hh - 7);
+    faceGrad.addColorStop(0, '#FFFFFF');
+    faceGrad.addColorStop(0.42, '#FFF7F2');
+    faceGrad.addColorStop(1, '#FFD9CC');
+    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 14);
+    c.fillStyle = faceGrad;
+    c.fill();
+    rr(c, -hw + 15, -hh + 15, hw * 2 - 30, hh * 2 - 30, 9);
+    c.strokeStyle = 'rgba(255,61,110,.22)';
+    c.lineWidth = 1.6;
+    c.stroke();
+
+    // диагональный глянцевый блик по лицу карточки
+    c.save();
+    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 14);
+    c.clip();
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    c.beginPath();
+    c.moveTo(-hw - 6, -hh + 10);
+    c.lineTo(-hw + 58, -hh + 10);
+    c.lineTo(-hw + 6, hh + 8);
+    c.lineTo(-hw - 58, hh + 8);
+    c.closePath();
+    c.fill();
+    const sheen = c.createLinearGradient(0, -hh, 0, -18);
+    sheen.addColorStop(0, 'rgba(255,255,255,.55)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = sheen;
+    c.fillRect(-hw, -hh, hw * 2, 52);
+    c.restore();
+
+    // блик на верхней кромке рамки
+    c.strokeStyle = 'rgba(255,255,255,.66)';
+    c.lineWidth = 2.2;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-hw + 26, -hh + 4);
+    c.quadraticCurveTo(-hw + 82, -hh + 4, -hw + 148, -hh + 5);
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.7)';
+    c.beginPath();
+    c.ellipse(-hw + 22, -hh + 15, 7, 3, -0.5, 0, TAU);
+    c.fill();
+
+    // розовая плашка «РАУНД N»
+    c.save();
+    c.shadowColor = 'rgba(150,15,55,.35)';
+    c.shadowBlur = 6;
+    c.shadowOffsetY = 2;
+    const pillGrad = c.createLinearGradient(0, -45, 0, -20);
+    pillGrad.addColorStop(0, '#FF6E95');
+    pillGrad.addColorStop(1, '#FF2D62');
+    fillRR(c, -52, -45, 104, 25, 12.5, pillGrad);
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.36)';
+    c.lineWidth = 1.2;
+    rr(c, -50.5, -43.5, 101, 22, 11);
+    c.stroke();
+    c.fillStyle = '#2B0613';
+    c.font = '800 14px "Inter Tight", "Inter", sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(`РАУНД ${roundIndex + 1}`, 0, -32);
+
+    // название раунда с лёгким тиснением
+    const name = PHASES[roundIndex].name;
+    let fs = 37;
+    c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
+    while (c.measureText(name).width > 200 && fs > 21) {
+      fs -= 1;
+      c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
+    }
+    c.fillStyle = 'rgba(255,255,255,.88)';
+    c.fillText(name, 0, 8.6);
+    c.fillStyle = '#240711';
+    c.fillText(name, 0, 6.6);
+
+    // три глянцевые звёздочки
+    const starCols = ['#FF3D6E', '#FFC23D', '#A874E8'];
+    for (let i = -1; i <= 1; i++) {
+      const cx = i * 18, cy = 38, r = i === 0 ? 7 : 4.8;
+      starShape(c, cx, cy, r, r * 0.36, starCols[i + 1]);
+      c.fillStyle = 'rgba(255,255,255,.6)';
+      c.beginPath();
+      c.arc(cx - r * 0.25, cy - r * 0.3, r * 0.17, 0, TAU);
+      c.fill();
+    }
   }
 
   function drawWitch(c, x, groundY, cs, pose, roundIndex) {
     c.save();
     c.translate(x + pose.sway * cs, groundY - pose.bob * cs);
     c.rotate(pose.tilt);
-    c.scale(cs, cs);
+    c.scale(cs * pose.sx, cs * pose.sy);
 
-    const flap = pose.cape;
-    const hair = pose.hair;
-
-    // 1. Чёрный плащ за спиной — широкая летящая накидка
-    const cloakGrad = c.createLinearGradient(0, -140, 0, -4);
-    cloakGrad.addColorStop(0, '#251333');
-    cloakGrad.addColorStop(0.55, '#190C24');
-    cloakGrad.addColorStop(1, '#100718');
-    c.fillStyle = cloakGrad;
-    c.beginPath();
-    c.moveTo(-30, -130);
-    c.bezierCurveTo(-58 - flap * 12, -112, -92 + flap * 8, -62, -78 + flap * 17, -12);
-    c.quadraticCurveTo(-74 + flap * 17, 3, -58 + flap * 14, 0);
-    c.quadraticCurveTo(-48 + flap * 10, -10, -38 + flap * 6, -20);
-    c.quadraticCurveTo(-18, -8, 0, -22);
-    c.quadraticCurveTo(18, -8, 38 + flap * 6, -20);
-    c.quadraticCurveTo(48 + flap * 10, -10, 58 + flap * 14, 0);
-    c.quadraticCurveTo(74 + flap * 17, 3, 78 + flap * 17, -12);
-    c.bezierCurveTo(92 + flap * 8, -62, 58 - flap * 12, -112, 30, -130);
-    c.closePath();
-    c.fill();
-    // сиреневая окантовка плаща
-    c.strokeStyle = 'rgba(199,165,234,.6)';
-    c.lineWidth = 2.6;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-56 - flap * 8, -104);
-    c.quadraticCurveTo(-86 + flap * 6, -60, -74 + flap * 16, -15);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(56 - flap * 8, -104);
-    c.quadraticCurveTo(86 + flap * 6, -60, 74 + flap * 16, -15);
-    c.stroke();
-    // розовый кант по низу плаща
-    c.strokeStyle = 'rgba(255,61,110,.55)';
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(-76 + flap * 16, -10);
-    c.quadraticCurveTo(-67 + flap * 15, 2, -58 + flap * 14, 0);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(76 + flap * 16, -10);
-    c.quadraticCurveTo(67 + flap * 15, 2, 58 + flap * 14, 0);
-    c.stroke();
-
-    // 2. Длинные рыжие волосы сзади
-    const hairBack = c.createLinearGradient(-45, -185, 45, -80);
-    hairBack.addColorStop(0, '#FF9AC6');
-    hairBack.addColorStop(0.5, '#F25E9A');
-    hairBack.addColorStop(1, '#D53A80');
-    c.fillStyle = hairBack;
-    c.beginPath();
-    c.moveTo(-31, -182);
-    c.bezierCurveTo(-52 + hair * 7, -160, -46 - hair * 5, -112, -40 + hair * 5, -78);
-    c.quadraticCurveTo(-28, -72, -22, -96);
-    c.lineTo(22, -96);
-    c.quadraticCurveTo(28, -72, 40 + hair * 5, -78);
-    c.bezierCurveTo(46 - hair * 5, -112, 52 + hair * 7, -160, 31, -182);
-    c.closePath();
-    c.fill();
-
-    // 3. Ноги и сапожки
-    const legs = [
-      { hipX: -12, kick: pose.leftKick, dir: -1 },
-      { hipX: 12, kick: pose.rightKick, dir: 1 },
-    ];
-    for (const leg of legs) {
-      const k = leg.kick;
-      const ankleX = leg.dir * (15 + k * 24);
-      const ankleY = -11 - k * 19;
-      c.strokeStyle = '#FFDAC9';
-      c.lineWidth = 11.5;
-      c.lineCap = 'round';
+    if (witchImg.complete && witchImg.naturalWidth) {
+      c.drawImage(witchImg, -WITCH_IMG_W / 2, -WITCH_IMG_H, WITCH_IMG_W, WITCH_IMG_H);
+    } else {
+      // запасной силуэт, пока картинка грузится
+      c.fillStyle = '#2A1539';
       c.beginPath();
-      c.moveTo(leg.hipX, -54);
-      c.lineTo(ankleX, ankleY);
-      c.stroke();
-      c.save();
-      c.translate(ankleX, ankleY);
-      c.rotate(leg.dir * (0.1 + k * 0.62));
-      c.fillStyle = '#1B0C26';
-      c.beginPath();
-      c.moveTo(-12, -9);
-      c.quadraticCurveTo(-14, 7, 2, 8.5);
-      c.quadraticCurveTo(16, 8.5, 18, 3);
-      c.quadraticCurveTo(19, -3, 9, -9);
-      c.closePath();
+      c.ellipse(0, -WITCH_IMG_H * 0.5, WITCH_IMG_W * 0.38, WITCH_IMG_H * 0.48, 0, 0, TAU);
       c.fill();
-      c.strokeStyle = '#FF3D6E';
-      c.lineWidth = 3.2;
-      c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-10, 8.5); c.lineTo(15, 8.5); c.stroke();
-      c.strokeStyle = '#C7A5EA';
-      c.lineWidth = 2.8;
-      c.beginPath(); c.moveTo(-11, -8); c.lineTo(10, -8); c.stroke();
-      c.restore();
     }
 
-    // 4. Платье и фигура
-    const dress = c.createLinearGradient(0, -136, 0, -34);
-    dress.addColorStop(0, '#251332');
-    dress.addColorStop(0.55, '#170B22');
-    dress.addColorStop(1, '#0F0718');
-    c.fillStyle = dress;
-    c.beginPath();
-    c.moveTo(-29, -116);
-    c.quadraticCurveTo(-40, -86, -50, -42);
-    c.quadraticCurveTo(0, -27, 50, -42);
-    c.quadraticCurveTo(40, -86, 29, -116);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(199,165,234,.4)';
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(-48, -44);
-    c.quadraticCurveTo(0, -30, 48, -44);
-    c.stroke();
-
-    // открытые плечи и шея
-    const skin = c.createLinearGradient(0, -150, 0, -100);
-    skin.addColorStop(0, '#FFE9DB');
-    skin.addColorStop(1, '#F8CDB8');
-    c.fillStyle = skin;
-    c.beginPath();
-    c.moveTo(-36, -130);
-    c.quadraticCurveTo(-36, -140, -26, -140);
-    c.lineTo(26, -140);
-    c.quadraticCurveTo(36, -140, 36, -130);
-    c.quadraticCurveTo(34, -112, 22, -108);
-    c.lineTo(-22, -108);
-    c.quadraticCurveTo(-34, -112, -36, -130);
-    c.closePath();
-    c.fill();
-    // шея
-    c.fillStyle = '#F9D2BE';
-    c.beginPath();
-    c.roundRect ? c.roundRect(-7.5, -154, 15, 26, 6) : c.rect(-7.5, -154, 15, 26);
-    c.fill();
-
-    // верх платья с вырезом-сердечком
-    c.fillStyle = dress;
-    c.beginPath();
-    c.moveTo(-32, -113);
-    c.quadraticCurveTo(-17, -121, 0, -108);
-    c.quadraticCurveTo(17, -121, 32, -113);
-    c.lineTo(24, -76);
-    c.lineTo(-24, -76);
-    c.closePath();
-    c.fill();
-    // розовый пояс и звезда
-    fillRR(c, -25, -84, 50, 9, 4.5, '#FF3D6E');
-    starShape(c, 0, -79.5, 7.2, 2.5, '#FFD166');
-
-    // жемчужное ожерелье
-    c.fillStyle = '#FFF7F0';
-    c.strokeStyle = 'rgba(110,60,70,.28)';
-    c.lineWidth = 0.8;
-    for (let i = 0; i < 11; i++) {
-      const u = i / 10;
-      const px = lerp(-19, 19, u);
-      const py = -133 + Math.sin(u * Math.PI) * 10.5;
-      c.beginPath();
-      c.arc(px, py, 2.5, 0, TAU);
-      c.fill();
-      c.stroke();
-    }
-
-    // борта плаща спереди (видны по бокам платья)
-    c.fillStyle = '#1C0D29';
-    c.beginPath();
-    c.moveTo(-40, -132);
-    c.quadraticCurveTo(-48, -96, -45, -48);
-    c.quadraticCurveTo(-37, -48, -33, -54);
-    c.quadraticCurveTo(-36, -94, -30, -128);
-    c.closePath();
-    c.fill();
-    c.beginPath();
-    c.moveTo(40, -132);
-    c.quadraticCurveTo(48, -96, 45, -48);
-    c.quadraticCurveTo(37, -48, 33, -54);
-    c.quadraticCurveTo(36, -94, 30, -128);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(199,165,234,.55)';
-    c.lineWidth = 2.2;
-    c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-41, -128); c.quadraticCurveTo(-49, -95, -45.5, -50); c.stroke();
-    c.beginPath(); c.moveTo(41, -128); c.quadraticCurveTo(49, -95, 45.5, -50); c.stroke();
-
-    // 5. Голова, лицо, волосы
-    const headY = -165;
-    // объём волос вокруг головы
-    c.fillStyle = '#EE5C98';
-    c.beginPath();
-    c.ellipse(0, headY - 3, 33, 33.5, 0, 0, TAU);
-    c.fill();
-
-    // лицо — мягкий овал
-    const face = c.createLinearGradient(0, headY - 26, 0, headY + 28);
-    face.addColorStop(0, '#FFEBDD');
-    face.addColorStop(1, '#F6C9B5');
-    c.fillStyle = face;
-    c.beginPath();
-    c.ellipse(0, headY, 26, 28.5, 0, 0, TAU);
-    c.fill();
-
-    // румянец
-    c.fillStyle = 'rgba(255,110,140,.36)';
-    c.beginPath(); c.ellipse(-17.5, headY + 8, 6, 3.6, 0, 0, TAU); c.fill();
-    c.beginPath(); c.ellipse(17.5, headY + 8, 6, 3.6, 0, 0, TAU); c.fill();
-
-    // глаза: зелёные, с ресницами
-    const drawEye = (cx, dir) => {
-      const cy = headY - 2.5;
-      if (pose.blink) {
-        c.strokeStyle = '#3A1626';
-        c.lineWidth = 2.2;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(cx - 6.4, cy);
-        c.quadraticCurveTo(cx, cy + 3, cx + 6.4, cy);
-        c.stroke();
-        return;
-      }
-      c.fillStyle = '#FFFFFF';
-      c.beginPath();
-      c.ellipse(cx, cy, 6.6, 5.4, 0, 0, TAU);
-      c.fill();
-      c.fillStyle = '#3D7C5C';
-      c.beginPath();
-      c.arc(cx + dir * 0.4, cy + 0.2, 4, 0, TAU);
-      c.fill();
-      c.fillStyle = '#1D2B22';
-      c.beginPath();
-      c.arc(cx + dir * 0.4, cy + 0.2, 2.2, 0, TAU);
-      c.fill();
-      c.fillStyle = '#FFFFFF';
-      c.beginPath();
-      c.arc(cx - 1.4 + dir * 0.4, cy - 1.8, 1.35, 0, TAU);
-      c.fill();
-      // верхнее веко и ресницы
-      c.strokeStyle = '#3A1626';
-      c.lineWidth = 2.4;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(cx - 6.8, cy - 1.4);
-      c.quadraticCurveTo(cx, cy - 7.6, cx + 6.8, cy - 1.4);
-      c.stroke();
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.moveTo(cx + dir * 6.4, cy - 1.8);
-      c.lineTo(cx + dir * 9.6, cy - 4);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(cx + dir * 4.4, cy - 4.2);
-      c.lineTo(cx + dir * 6.2, cy - 6.8);
-      c.stroke();
-    };
-    drawEye(-10.8, -1);
-    drawEye(10.8, 1);
-
-    // брови
-    c.strokeStyle = '#C2477C';
-    c.lineWidth = 1.9;
-    c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-16, headY - 12.5); c.quadraticCurveTo(-11, headY - 15.5, -6, headY - 13.5); c.stroke();
-    c.beginPath(); c.moveTo(6, headY - 13.5); c.quadraticCurveTo(11, headY - 15.5, 16, headY - 12.5); c.stroke();
-
-    // носик
-    c.strokeStyle = 'rgba(170,90,85,.6)';
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(-1.4, headY + 2);
-    c.quadraticCurveTo(-0.4, headY + 6.2, 3, headY + 4.8);
-    c.stroke();
-
-    // губы: пухлые, розовые, с улыбкой
-    c.fillStyle = '#D63B62';
-    c.beginPath();
-    c.moveTo(-8.6, headY + 13);
-    c.quadraticCurveTo(-4, headY + 10.2, 0, headY + 12);
-    c.quadraticCurveTo(4, headY + 10.2, 8.6, headY + 13);
-    c.quadraticCurveTo(0, headY + 21.5, -8.6, headY + 13);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#FF7E99';
-    c.beginPath();
-    c.ellipse(0, headY + 16.2, 4.2, 1.8, 0, 0, TAU);
-    c.fill();
-    c.strokeStyle = 'rgba(110,20,40,.35)';
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(-8, headY + 13);
-    c.quadraticCurveTo(0, headY + 14.8, 8, headY + 13);
-    c.stroke();
-
-    // жемчужные серёжки
-    c.fillStyle = '#FFF7F0';
-    c.beginPath(); c.arc(-26.5, headY + 9, 2.8, 0, TAU); c.fill();
-    c.beginPath(); c.arc(26.5, headY + 9, 2.8, 0, TAU); c.fill();
-
-    // длинные рыжие локоны спереди, волнами
-    const lockGrad = c.createLinearGradient(-45, -190, -30, -85);
-    lockGrad.addColorStop(0, '#FFB4D4');
-    lockGrad.addColorStop(0.55, '#FF74AE');
-    lockGrad.addColorStop(1, '#DE3F88');
-    c.fillStyle = lockGrad;
-    // левый локон
-    c.beginPath();
-    c.moveTo(-27, -186);
-    c.bezierCurveTo(-46 - hair * 4, -162, -40 + hair * 4, -134, -47 + hair * 7, -108);
-    c.quadraticCurveTo(-42 + hair * 8, -86, -30 + hair * 6, -92);
-    c.quadraticCurveTo(-24, -106, -26, -126);
-    c.bezierCurveTo(-24, -146, -22, -168, -20, -184);
-    c.closePath();
-    c.fill();
-    // правый локон
-    c.beginPath();
-    c.moveTo(27, -186);
-    c.bezierCurveTo(46 + hair * 4, -162, 40 - hair * 4, -134, 47 - hair * 7, -108);
-    c.quadraticCurveTo(42 - hair * 8, -86, 30 - hair * 6, -92);
-    c.quadraticCurveTo(24, -106, 26, -126);
-    c.bezierCurveTo(24, -146, 22, -168, 20, -184);
-    c.closePath();
-    c.fill();
-    // блики на волосах
-    c.strokeStyle = 'rgba(255,238,247,.72)';
-    c.lineWidth = 2.4;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-37 - hair * 2, -160);
-    c.quadraticCurveTo(-35 + hair * 3, -138, -40 + hair * 5, -116);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(37 + hair * 2, -160);
-    c.quadraticCurveTo(35 - hair * 3, -138, 40 - hair * 5, -116);
-    c.stroke();
-
-    // чёлка: косой пробор, пряди из-под шляпы
-    c.fillStyle = '#FF86BA';
-    c.beginPath();
-    c.moveTo(-29, -183);
-    c.quadraticCurveTo(-16, -196, 4, -195);
-    c.quadraticCurveTo(22, -192, 29, -180);
-    c.quadraticCurveTo(16, -187, 2, -181);
-    c.quadraticCurveTo(-12, -176, -29, -183);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(255,240,249,.72)';
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(-18, -189);
-    c.quadraticCurveTo(-6, -193, 6, -190);
-    c.stroke();
-
-    // 6. Чёрная шляпа с жёстким изогнутым колпаком (не болтается)
-    const hatGrad = c.createLinearGradient(-32, -200, 30, -270);
-    hatGrad.addColorStop(0, '#301843');
-    hatGrad.addColorStop(0.6, '#1D0D29');
-    hatGrad.addColorStop(1, '#110718');
-    c.fillStyle = hatGrad;
-    c.beginPath();
-    c.moveTo(-33, -193);
-    c.bezierCurveTo(-28, -222, -20, -248, -6, -266);
-    c.quadraticCurveTo(8, -279, 42, -254);
-    c.quadraticCurveTo(19, -252, 14, -236);
-    c.bezierCurveTo(14, -220, 22, -204, 33, -193);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(199,165,234,.5)';
-    c.lineWidth = 2.2;
-    c.lineJoin = 'round';
-    c.stroke();
-    // розовая лента
-    c.fillStyle = '#FF3D6E';
-    c.beginPath();
-    c.moveTo(-29.5, -203.5);
-    c.quadraticCurveTo(0, -196.5, 29.5, -203.5);
-    c.lineTo(25.5, -216.5);
-    c.quadraticCurveTo(0, -209.5, -25.5, -216.5);
-    c.closePath();
-    c.fill();
-    starShape(c, 0, -208, 7.6, 2.7, '#FFD166');
-    // широкие поля
-    const brim = c.createLinearGradient(-60, -198, 60, -182);
-    brim.addColorStop(0, '#2D163F');
-    brim.addColorStop(0.5, '#1D0D29');
-    brim.addColorStop(1, '#150A1F');
-    c.fillStyle = brim;
-    c.beginPath();
-    c.ellipse(0, -192.5, 58, 10.5, 0, 0, TAU);
-    c.fill();
-    c.strokeStyle = 'rgba(199,165,234,.55)';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.ellipse(0, -192.5, 58, 10.5, 0, 0, Math.PI);
-    c.stroke();
-
-    // 7. Поднятые руки с табличкой НАД головой
-    const tilt = pose.cardTilt;
-    const ct = Math.cos(tilt), st = Math.sin(tilt);
-    const cardCX = pose.cardSway;
-    const cardCY = -338 - pose.cardLift; // верх карточки ~ -394, низ ~ -282
-    const handLocalX = 93, handLocalY = 34;
-    const hL = { x: cardCX - handLocalX * ct - handLocalY * st, y: cardCY - handLocalX * st + handLocalY * ct };
-    const hR = { x: cardCX + handLocalX * ct - handLocalY * st, y: cardCY + handLocalX * st + handLocalY * ct };
-
-    // рукава плаща, поднятые вверх
-    c.strokeStyle = '#271437';
-    c.lineWidth = 17;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-27, -126);
-    c.quadraticCurveTo(-66, -196, hL.x, hL.y + 6);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(27, -126);
-    c.quadraticCurveTo(66, -196, hR.x, hR.y + 6);
-    c.stroke();
-    c.strokeStyle = 'rgba(199,165,234,.38)';
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(-31, -131);
-    c.quadraticCurveTo(-70, -198, hL.x - 2, hL.y + 2);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(31, -131);
-    c.quadraticCurveTo(70, -198, hR.x + 2, hR.y + 2);
-    c.stroke();
-    // сиреневые манжеты у кистей
-    c.strokeStyle = '#C7A5EA';
-    c.lineWidth = 4.2;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(hL.x - 5, hL.y + 11);
-    c.lineTo(hL.x + 4, hL.y + 2);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(hR.x + 5, hR.y + 11);
-    c.lineTo(hR.x - 4, hR.y + 2);
-    c.stroke();
-
-    // карточка раунда
+    // табличка над головой — поверх поднятых рук
     c.save();
-    c.translate(cardCX, cardCY);
-    c.rotate(tilt);
-    c.shadowColor = 'rgba(0,0,0,.45)';
-    c.shadowBlur = 26;
-    c.shadowOffsetY = 12;
-    rr(c, -110, -56, 220, 112, 17);
-    c.fillStyle = '#FFF6F1';
-    c.fill();
-    c.shadowColor = 'transparent';
-    c.shadowBlur = 0;
-    c.shadowOffsetY = 0;
-    const cardGrad = c.createLinearGradient(0, -56, 0, 56);
-    cardGrad.addColorStop(0, '#FFFBF7');
-    cardGrad.addColorStop(1, '#FFE7DD');
-    rr(c, -110, -56, 220, 112, 17);
-    c.fillStyle = cardGrad;
-    c.fill();
-    c.strokeStyle = '#FF3D6E';
-    c.lineWidth = 5.5;
-    rr(c, -110, -56, 220, 112, 17);
-    c.stroke();
-    rr(c, -101, -47, 202, 94, 11);
-    c.strokeStyle = 'rgba(36,7,17,.13)';
-    c.lineWidth = 2;
-    c.stroke();
-
-    fillRR(c, -48, -43, 96, 24, 12, '#FF3D6E');
-    c.fillStyle = '#240711';
-    c.font = '800 13.5px "Inter Tight", "Inter", sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(`РАУНД ${roundIndex + 1}`, 0, -30.5);
-
-    const name = PHASES[roundIndex].name;
-    let fs = 36;
-    c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
-    while (c.measureText(name).width > 192 && fs > 20) {
-      fs -= 1;
-      c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
-    }
-    c.fillStyle = '#240711';
-    c.fillText(name, 0, 7);
-
-    const starCols = ['#FF3D6E', '#FFD166', '#C7A5EA'];
-    for (let i = -1; i <= 1; i++) {
-      starShape(c, i * 16, 37.5, i === 0 ? 6 : 4.2, i === 0 ? 2.1 : 1.5, starCols[i + 1]);
-    }
+    c.translate(pose.cardSway, WITCH_CARD_Y - pose.cardLift);
+    c.rotate(pose.cardTilt);
+    drawRoundCard(c, roundIndex);
     c.restore();
-
-    // кисти рук поверх нижних углов карточки
-    for (const h of [hL, hR]) {
-      c.fillStyle = '#FFE4D4';
-      c.beginPath();
-      c.arc(h.x, h.y, 9.5, 0, TAU);
-      c.fill();
-      c.strokeStyle = 'rgba(90,30,45,.28)';
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.arc(h.x, h.y, 9.5, 0, TAU);
-      c.stroke();
-    }
 
     c.restore();
   }
@@ -2334,7 +1964,7 @@
     } else if (t < dur.walkIn) {
       const p = clamp(t / dur.walkIn, 0, 1);
       const e = 1 - Math.pow(1 - p, 2.4);
-      x = lerp(-190 * cs, center, e);
+      x = lerp(-195 * cs, center, e);
       mode = 'walk';
       walkPhase = p * 2.3;
     } else if (t < dur.walkIn + dur.dance) {
@@ -2369,10 +1999,10 @@
     ctx.stroke();
 
     // тень под ведьмочкой
-    if (x > -50 * cs && x < W + 50 * cs) {
-      ctx.fillStyle = 'rgba(0,0,0,.38)';
+    if (x > -70 * cs && x < W + 70 * cs) {
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath();
-      ctx.ellipse(clamp(x, 30, W - 30), groundY + 4 * cs, 78 * cs, 13 * cs, 0, 0, TAU);
+      ctx.ellipse(clamp(x, 30, W - 30), groundY + 4 * cs, 88 * cs, 14 * cs, 0, 0, TAU);
       ctx.fill();
     }
 
@@ -2381,7 +2011,7 @@
       for (let i = 0; i < 3; i++) {
         const a = danceT * 2.1 + i * 2.1;
         const sx = center + Math.cos(a) * 190 * cs * (i === 1 ? 0.92 : 1.06);
-        const sy = groundY - 270 * cs + Math.sin(a * 1.3) * 72 * cs - i * 18 * cs;
+        const sy = groundY - 300 * cs + Math.sin(a * 1.3) * 88 * cs - i * 20 * cs;
         const sc = 1 + Math.sin(a * 2 + i) * 0.25;
         ctx.save();
         ctx.globalAlpha = 0.62 + 0.3 * Math.sin(a * 2);
