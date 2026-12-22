@@ -593,15 +593,15 @@
       for (const ev of track.keys[bar]) {
         if (ev[0] !== s) continue;
         const dur = ev[1] * stepDur + 0.28;
-        track.chords[bar].forEach((m, i) => keysNote(c, dest, mtof(m), at + i * 0.012, dur, 0.05 * ev[2] * lvl));
+        track.chords[bar].forEach((m, i) => keysNote(c, dest, mtof(m), at + i * 0.012, dur, 0.058 * ev[2] * lvl));
       }
       for (const ev of track.bass[bar]) {
         if (ev[0] !== s) continue;
-        bassNote(c, dest, mtof(track.roots[bar] + ev[1]), at, Math.max(0.12, ev[2] * stepDur * 0.92), 0.15 * ev[3] * lvl);
+        bassNote(c, dest, mtof(track.roots[bar] + ev[1]), at, Math.max(0.12, ev[2] * stepDur * 0.92), 0.17 * ev[3] * lvl);
       }
       for (const ev of track.lead[bar]) {
         if (ev[0] !== s) continue;
-        leadNote(c, dest, mtof(ev[1]), at, Math.max(0.16, ev[2] * stepDur + 0.08), 0.04 * ev[3] * lvl);
+        leadNote(c, dest, mtof(ev[1]), at, Math.max(0.16, ev[2] * stepDur + 0.08), 0.047 * ev[3] * lvl);
       }
     }
 
@@ -636,7 +636,7 @@
       try {
         bus.gain.cancelScheduledValues(now);
         bus.gain.setValueAtTime(0.0001, now);
-        bus.gain.linearRampToValueAtTime(1, now + 0.35);
+        bus.gain.linearRampToValueAtTime(1.5, now + 0.3);
       } catch (e) { /* ок */ }
       if (!running) {
         running = true;
@@ -662,7 +662,7 @@
         try {
           const now = ctx.currentTime;
           if (typeof bus.gain.cancelAndHoldAtTime === 'function') bus.gain.cancelAndHoldAtTime(now);
-          else { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(1, now); }
+          else { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(1.5, now); }
           bus.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.03, fade));
         } catch (e) { /* ок */ }
       }
