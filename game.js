@@ -2837,6 +2837,14 @@
   //  СТАРТ
   // ============================================================
   function init() {
+    // VK Mini App: сообщаем платформе, что приложение готово (нужно для запуска внутри ВК)
+    try {
+      if (window.vkBridge && typeof window.vkBridge.send === 'function') {
+        const p = window.vkBridge.send('VKWebAppInit');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (e) { /* не в ВК — просто играем */ }
+
     const savedBest = parseInt(readStore(STORE_BEST), 10);
     state.best = Number.isFinite(savedBest) && savedBest > 0 ? savedBest : 0;
     state.soundOn = readStore(STORE_SOUND) !== '0';
