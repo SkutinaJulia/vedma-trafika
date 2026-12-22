@@ -125,9 +125,21 @@
   const canvas = $('game');
   const ctx = canvas.getContext('2d');
 
-  const witchImg = new Image();
-  witchImg.decoding = 'async';
-  witchImg.src = 'assets/witch3d.webp';
+  const WITCH_FRAME_SRC = {
+    base: 'assets/witch/base.webp',
+    walk1: 'assets/witch/walk1.webp',
+    walk2: 'assets/witch/walk2.webp',
+    kick: 'assets/witch/dance-kick.webp',
+    twist: 'assets/witch/dance-twist.webp',
+    wink: 'assets/witch/dance-wink.webp',
+  };
+  const witchFrames = {};
+  Object.keys(WITCH_FRAME_SRC).forEach((key) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = WITCH_FRAME_SRC[key];
+    witchFrames[key] = img;
+  });
 
   const el = {
     score: $('score'), leads: $('leads'), timer: $('timer'), timerBox: $('timerBox'),
@@ -1338,7 +1350,7 @@
   }
 
   // ---- Шоу между раундами: ведьмочка с карточкой ----
-  const SHOW_NORMAL = { walkIn: 1.4, dance: 4.2, walkOut: 1.3 };
+  const SHOW_NORMAL = { walkIn: 1.5, dance: 4.6, walkOut: 1.3 };
   const SHOW_REDUCED = { walkIn: 0.01, dance: 3.4, walkOut: 0.01 };
 
   function showDurations() {
@@ -1347,9 +1359,11 @@
   }
 
   function showGeometry() {
-    const cs = clamp(Math.min(W / 820, H / 690), 0.68, 1.15);
-    const groundY = H - clamp(H * 0.06, 24, 54);
-    return { cs, groundY, center: W / 2, cardW: 240 * cs, cardH: 118 * cs };
+    // Вся сцена «ведьмочка + табличка» — не больше 1/3 высоты экрана.
+    const vh = window.innerHeight || H;
+    const cs = clamp((vh * 0.325) / WITCH_SCENE_H, 0.48, 0.86);
+    const groundY = H - clamp(H * 0.065, 26, 58);
+    return { cs, groundY, center: W / 2, cardW: 250 * cs, cardH: 110 * cs };
   }
 
   function beginIntermission(nextPhase) {
@@ -1435,7 +1449,7 @@
       const life = rand(0.9, 1.7);
       state.particles.push({
         x: g.center + rand(-g.cardW * 0.65, g.cardW * 0.65),
-        y: g.groundY - g.cs * rand(450, 520),
+        y: g.groundY - g.cs * rand(340, 430),
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         gravity: 520,
@@ -1466,7 +1480,7 @@
         const g = showGeometry();
         burst(
           W / 2 + rand(-g.cardW * 0.9, g.cardW * 0.9),
-          g.groundY - g.cs * rand(350, 520),
+          g.groundY - g.cs * rand(250, 420),
           ['#FF3D6E', '#FFD166', '#C7A5EA', '#FF8FA3', '#FFF6F1'],
           5, 160, 0.9
         );
@@ -1772,54 +1786,74 @@
     }
   }
 
-  // ---- 3D-глянцевая ведьмочка (готовая моделька) + объёмная табличка над головой ----
-  const WITCH_IMG_H = 430;
-  const WITCH_IMG_W = WITCH_IMG_H * (660 / 1200);
-  const WITCH_CARD_Y = -466;
+  // ---- 3D-глянцевая ведьмочка: покадровая анимация + объёмная табличка над головой ----
+  // Высота всей сцены (ведьмочка + табличка) — 405 условных единиц.
+  // Масштаб считается от высоты окна так, чтобы сцена занимала не больше 1/3 экрана.
+  const WITCH_SCENE_H = 405;
+  const WITCH_IMG_H = 320;
+  const WITCH_IMG_W = WITCH_IMG_H * (688 / 1000);
+  const WITCH_CARD_Y = -350;
+  const WITCH_CARD_HW = 125;
+  const WITCH_CARD_HH = 55;
+  const WITCH_DANCE = ['twist', 'wink', 'kick', 'wink', 'twist', 'kick', 'wink', 'twist', 'wink'];
 
   function getWitchPose(mode, walkPhase, danceT) {
     const p = {
-      bob: 0, sway: 0, tilt: 0, cardTilt: 0, cardLift: 4, cardSway: 0,
+      bob: 0, sway: 0, tilt: 0, cardTilt: 0, cardLift: 2, cardSway: 0,
       sx: 1, sy: 1,
     };
     if (mode === 'walk') {
       const s = Math.sin(walkPhase * TAU);
       const b = Math.abs(s);
-      p.bob = b * 7;
-      p.tilt = s * 0.045;
-      p.cardTilt = -s * 0.04;
-      p.cardLift = 4 + b * 3;
-      p.sy = 1 + (b - 0.5) * 0.03;
-      p.sx = 1 - (b - 0.5) * 0.02;
+      p.bob = b * 2.4;
+      p.tilt = s * 0.018;
+      p.cardTilt = -s * 0.012;
+      p.cardLift = 2 + b * 0.9;
+      p.sy = 1 + (b - 0.5) * 0.008;
+      p.sx = 1 - (b - 0.5) * 0.006;
     } else if (mode === 'dance') {
-      const beat = danceT * 2.0; // 2 удара в секунду
+      // Спокойный ритм: позы меняются как в мультике, а табличка остаётся читаемой.
+      const beat = danceT * 1.25;
       const s = Math.sin(beat * TAU);
-      const b = Math.abs(s);
       const half = Math.sin(beat * TAU * 0.5);
-      p.bob = b * 13;
-      p.sway = half * 17 + Math.sin(beat * TAU * 2) * 3;
-      p.tilt = half * 0.105 + Math.sin(beat * TAU * 2 + 0.7) * 0.022;
-      p.cardTilt = -half * 0.10 + Math.sin(beat * TAU + 0.5) * 0.075;
-      p.cardLift = 4 + (0.5 + 0.5 * Math.sin(beat * TAU * 0.5 + 0.8)) * 14;
-      p.cardSway = half * 8;
-      p.sy = 1 + (b - 0.5) * 0.075;
-      p.sx = 1 - (b - 0.5) * 0.045;
+      const b = Math.abs(s);
+      p.bob = b * 2.6;
+      p.sway = half * 5.5;
+      p.tilt = half * 0.026;
+      p.cardTilt = half * 0.014 + s * 0.008;
+      p.cardLift = 2 + (0.5 + 0.5 * Math.sin(beat * TAU * 0.5 + 0.8)) * 2.6;
+      p.cardSway = half * 1.8;
+      p.sy = 1 + (b - 0.5) * 0.011;
+      p.sx = 1 - (b - 0.5) * 0.007;
     } else {
-      p.cardLift = 4;
+      p.cardLift = 2;
     }
     return p;
   }
 
+  function witchFrameAt(t, dur) {
+    if (state.reducedMotion) return 'base';
+    if (t < dur.walkIn) {
+      return Math.floor(t / 0.17) % 2 ? 'walk2' : 'walk1';
+    }
+    if (t < dur.walkIn + dur.dance) {
+      const dt = t - dur.walkIn;
+      const idx = Math.min(WITCH_DANCE.length - 1, Math.max(0, Math.floor(dt / (dur.dance / WITCH_DANCE.length))));
+      return WITCH_DANCE[idx];
+    }
+    return Math.floor((t - dur.walkIn - dur.dance) / 0.16) % 2 ? 'walk2' : 'walk1';
+  }
+
   // Глянцевая объёмная карточка раунда: толщина, блик, тиснение
   function drawRoundCard(c, roundIndex) {
-    const hw = 120, hh = 59;
+    const hw = WITCH_CARD_HW, hh = WITCH_CARD_HH;
 
-    // 3D-торец и тень
+    // 3D-торец и мягкая тень
     c.save();
     c.shadowColor = 'rgba(0,0,0,.5)';
-    c.shadowBlur = 28;
-    c.shadowOffsetY = 14;
-    rr(c, -hw + 2, -hh + 7, hw * 2, hh * 2, 20);
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 8;
+    rr(c, -hw + 2, -hh + 6, hw * 2, hh * 2, 18);
     c.fillStyle = '#A91446';
     c.fill();
     c.restore();
@@ -1830,7 +1864,7 @@
     borderGrad.addColorStop(0.32, '#FF5C86');
     borderGrad.addColorStop(0.72, '#FF2D62');
     borderGrad.addColorStop(1, '#C41349');
-    rr(c, -hw, -hh, hw * 2, hh * 2, 20);
+    rr(c, -hw, -hh, hw * 2, hh * 2, 18);
     c.fillStyle = borderGrad;
     c.fill();
 
@@ -1839,31 +1873,31 @@
     faceGrad.addColorStop(0, '#FFFFFF');
     faceGrad.addColorStop(0.42, '#FFF7F2');
     faceGrad.addColorStop(1, '#FFD9CC');
-    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 14);
+    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 13);
     c.fillStyle = faceGrad;
     c.fill();
-    rr(c, -hw + 15, -hh + 15, hw * 2 - 30, hh * 2 - 30, 9);
+    rr(c, -hw + 12, -hh + 12, hw * 2 - 24, hh * 2 - 24, 9);
     c.strokeStyle = 'rgba(255,61,110,.22)';
-    c.lineWidth = 1.6;
+    c.lineWidth = 1.5;
     c.stroke();
 
     // диагональный глянцевый блик по лицу карточки
     c.save();
-    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 14);
+    rr(c, -hw + 7, -hh + 7, hw * 2 - 14, hh * 2 - 14, 13);
     c.clip();
     c.fillStyle = 'rgba(255,255,255,.5)';
     c.beginPath();
     c.moveTo(-hw - 6, -hh + 10);
-    c.lineTo(-hw + 58, -hh + 10);
-    c.lineTo(-hw + 6, hh + 8);
-    c.lineTo(-hw - 58, hh + 8);
+    c.lineTo(-hw + 62, -hh + 10);
+    c.lineTo(-hw + 8, hh + 8);
+    c.lineTo(-hw - 60, hh + 8);
     c.closePath();
     c.fill();
-    const sheen = c.createLinearGradient(0, -hh, 0, -18);
+    const sheen = c.createLinearGradient(0, -hh, 0, -16);
     sheen.addColorStop(0, 'rgba(255,255,255,.55)');
     sheen.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = sheen;
-    c.fillRect(-hw, -hh, hw * 2, 52);
+    c.fillRect(-hw, -hh, hw * 2, 50);
     c.restore();
 
     // блик на верхней кромке рамки
@@ -1872,50 +1906,50 @@
     c.lineCap = 'round';
     c.beginPath();
     c.moveTo(-hw + 26, -hh + 4);
-    c.quadraticCurveTo(-hw + 82, -hh + 4, -hw + 148, -hh + 5);
+    c.quadraticCurveTo(-hw + 84, -hh + 4, -hw + 154, -hh + 5);
     c.stroke();
     c.fillStyle = 'rgba(255,255,255,.7)';
     c.beginPath();
-    c.ellipse(-hw + 22, -hh + 15, 7, 3, -0.5, 0, TAU);
+    c.ellipse(-hw + 23, -hh + 14, 7, 3, -0.5, 0, TAU);
     c.fill();
 
     // розовая плашка «РАУНД N»
     c.save();
     c.shadowColor = 'rgba(150,15,55,.35)';
-    c.shadowBlur = 6;
+    c.shadowBlur = 5;
     c.shadowOffsetY = 2;
-    const pillGrad = c.createLinearGradient(0, -45, 0, -20);
+    const pillGrad = c.createLinearGradient(0, -44, 0, -17);
     pillGrad.addColorStop(0, '#FF6E95');
     pillGrad.addColorStop(1, '#FF2D62');
-    fillRR(c, -52, -45, 104, 25, 12.5, pillGrad);
+    fillRR(c, -58, -44, 116, 27, 13.5, pillGrad);
     c.restore();
     c.strokeStyle = 'rgba(255,255,255,.36)';
     c.lineWidth = 1.2;
-    rr(c, -50.5, -43.5, 101, 22, 11);
+    rr(c, -56.5, -42.5, 113, 24, 12);
     c.stroke();
     c.fillStyle = '#2B0613';
-    c.font = '800 14px "Inter Tight", "Inter", sans-serif';
+    c.font = '800 16.5px "Inter Tight", "Inter", sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(`РАУНД ${roundIndex + 1}`, 0, -32);
+    c.fillText(`РАУНД ${roundIndex + 1}`, 0, -30);
 
     // название раунда с лёгким тиснением
     const name = PHASES[roundIndex].name;
-    let fs = 37;
+    let fs = 39;
     c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
-    while (c.measureText(name).width > 200 && fs > 21) {
+    while (c.measureText(name).width > 214 && fs > 22) {
       fs -= 1;
       c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
     }
     c.fillStyle = 'rgba(255,255,255,.88)';
-    c.fillText(name, 0, 8.6);
+    c.fillText(name, 0, 8.4);
     c.fillStyle = '#240711';
-    c.fillText(name, 0, 6.6);
+    c.fillText(name, 0, 6.4);
 
     // три глянцевые звёздочки
     const starCols = ['#FF3D6E', '#FFC23D', '#A874E8'];
     for (let i = -1; i <= 1; i++) {
-      const cx = i * 18, cy = 38, r = i === 0 ? 7 : 4.8;
+      const cx = i * 17, cy = 37.5, r = i === 0 ? 6.4 : 4.4;
       starShape(c, cx, cy, r, r * 0.36, starCols[i + 1]);
       c.fillStyle = 'rgba(255,255,255,.6)';
       c.beginPath();
@@ -1924,23 +1958,23 @@
     }
   }
 
-  function drawWitch(c, x, groundY, cs, pose, roundIndex) {
+  function drawWitch(c, x, groundY, cs, pose, roundIndex, frameKey) {
     c.save();
     c.translate(x + pose.sway * cs, groundY - pose.bob * cs);
     c.rotate(pose.tilt);
     c.scale(cs * pose.sx, cs * pose.sy);
 
-    if (witchImg.complete && witchImg.naturalWidth) {
-      c.drawImage(witchImg, -WITCH_IMG_W / 2, -WITCH_IMG_H, WITCH_IMG_W, WITCH_IMG_H);
+    const img = witchFrames[frameKey] || witchFrames.base || witchFrames.walk1;
+    if (img && img.complete && img.naturalWidth) {
+      c.drawImage(img, -WITCH_IMG_W / 2, -WITCH_IMG_H, WITCH_IMG_W, WITCH_IMG_H);
     } else {
-      // запасной силуэт, пока картинка грузится
       c.fillStyle = '#2A1539';
       c.beginPath();
-      c.ellipse(0, -WITCH_IMG_H * 0.5, WITCH_IMG_W * 0.38, WITCH_IMG_H * 0.48, 0, 0, TAU);
+      c.ellipse(0, -WITCH_IMG_H * 0.5, WITCH_IMG_W * 0.32, WITCH_IMG_H * 0.48, 0, 0, TAU);
       c.fill();
     }
 
-    // табличка над головой — поверх поднятых рук
+    // табличка поверх поднятых ладоней — она её держит над головой
     c.save();
     c.translate(pose.cardSway, WITCH_CARD_Y - pose.cardLift);
     c.rotate(pose.cardTilt);
@@ -1964,7 +1998,7 @@
     } else if (t < dur.walkIn) {
       const p = clamp(t / dur.walkIn, 0, 1);
       const e = 1 - Math.pow(1 - p, 2.4);
-      x = lerp(-195 * cs, center, e);
+      x = lerp(-155 * cs, center, e);
       mode = 'walk';
       walkPhase = p * 2.3;
     } else if (t < dur.walkIn + dur.dance) {
@@ -1974,14 +2008,14 @@
     } else {
       const p = clamp((t - dur.walkIn - dur.dance) / dur.walkOut, 0, 1);
       const e = p * p * (3 - 2 * p);
-      x = lerp(center, W + 200 * cs, e);
+      x = lerp(center, W + 165 * cs, e);
       mode = 'walk';
       walkPhase = p * 2.4;
     }
 
     // свет софита
-    const sg = ctx.createRadialGradient(center, groundY - 80 * cs, 12, center, groundY - 80 * cs, 310 * cs);
-    sg.addColorStop(0, 'rgba(255,61,110,.18)');
+    const sg = ctx.createRadialGradient(center, groundY - 70 * cs, 10, center, groundY - 70 * cs, 230 * cs);
+    sg.addColorStop(0, 'rgba(255,61,110,.2)');
     sg.addColorStop(0.5, 'rgba(199,165,234,.1)');
     sg.addColorStop(1, 'rgba(199,165,234,0)');
     ctx.fillStyle = sg;
@@ -1990,19 +2024,19 @@
     // подиум
     ctx.fillStyle = 'rgba(255,246,241,.055)';
     ctx.beginPath();
-    ctx.ellipse(center, groundY + 8 * cs, 196 * cs, 29 * cs, 0, 0, TAU);
+    ctx.ellipse(center, groundY + 7 * cs, 122 * cs, 19 * cs, 0, 0, TAU);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,143,174,.36)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(center, groundY + 8 * cs, 196 * cs, 29 * cs, 0, 0, TAU);
+    ctx.ellipse(center, groundY + 7 * cs, 122 * cs, 19 * cs, 0, 0, TAU);
     ctx.stroke();
 
     // тень под ведьмочкой
-    if (x > -70 * cs && x < W + 70 * cs) {
-      ctx.fillStyle = 'rgba(0,0,0,.4)';
+    if (x > -55 * cs && x < W + 55 * cs) {
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
       ctx.beginPath();
-      ctx.ellipse(clamp(x, 30, W - 30), groundY + 4 * cs, 88 * cs, 14 * cs, 0, 0, TAU);
+      ctx.ellipse(clamp(x, 24, W - 24), groundY + 3 * cs, 58 * cs, 9.5 * cs, 0, 0, TAU);
       ctx.fill();
     }
 
@@ -2010,20 +2044,20 @@
     if (!state.reducedMotion && mode === 'dance') {
       for (let i = 0; i < 3; i++) {
         const a = danceT * 2.1 + i * 2.1;
-        const sx = center + Math.cos(a) * 190 * cs * (i === 1 ? 0.92 : 1.06);
-        const sy = groundY - 300 * cs + Math.sin(a * 1.3) * 88 * cs - i * 20 * cs;
+        const sx = center + Math.cos(a) * 138 * cs * (i === 1 ? 0.92 : 1.06);
+        const sy = groundY - 235 * cs + Math.sin(a * 1.3) * 64 * cs - i * 14 * cs;
         const sc = 1 + Math.sin(a * 2 + i) * 0.25;
         ctx.save();
         ctx.globalAlpha = 0.62 + 0.3 * Math.sin(a * 2);
         ctx.translate(sx, sy);
         ctx.rotate(a * 0.6);
-        starShape(ctx, 0, 0, 12 * cs * sc, 3.6 * cs * sc, i === 0 ? '#FFD166' : (i === 1 ? '#FF8FAE' : '#C7A5EA'));
+        starShape(ctx, 0, 0, 9 * cs * sc, 2.8 * cs * sc, i === 0 ? '#FFD166' : (i === 1 ? '#FF8FAE' : '#C7A5EA'));
         ctx.restore();
       }
     }
 
     const pose = getWitchPose(mode, walkPhase, danceT);
-    drawWitch(ctx, x, groundY, cs, pose, im.nextPhase);
+    drawWitch(ctx, x, groundY, cs, pose, im.nextPhase, witchFrameAt(t, dur));
   }
 
   function render() {
@@ -2848,6 +2882,12 @@
         },
         skipShow: () => { if (state.mode === 'intermission') finishIntermission(); },
         comboMult,
+        showInfo: () => {
+          const g = showGeometry();
+          const frames = {};
+          Object.keys(witchFrames).forEach((k) => { frames[k] = !!(witchFrames[k].complete && witchFrames[k].naturalWidth); });
+          return { cs: g.cs, groundY: g.groundY, cardW: g.cardW, totalH: WITCH_SCENE_H * g.cs, viewH: window.innerHeight, arenaH: H, frames, frameNow: state.intermission ? witchFrameAt(state.intermission.t, showDurations()) : null };
+        },
         get dims() { return { W, H, SCALE, TOKEN_SCALE, DPR }; },
       };
     }
