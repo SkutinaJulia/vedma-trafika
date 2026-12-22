@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow" data-publish>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ведьма трафика — охота за заявками</title>
+<meta name="description" content="Трёхминутная аркада: ловите клики и заявки, обходите слив бюджета. Каждую минуту — быстрее и больше бонусов.">
+<meta name="theme-color" content="#0B0612">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23170C21'/%3E%3Cpath d='M16 4c.7 7.2 4.8 11.3 12 12-7.2.7-11.3 4.8-12 12-.7-7.2-4.8-11.3-12-12 7.2-.7 11.3-4.8 12-12Z' fill='%23FF3D6E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app" data-mode="menu" data-phase="0">
+
+  <!-- ИГРОВОЙ КАБИНЕТ -->
+  <main class="cabinet" id="cabinet">
+    <header class="hud" id="hud" aria-label="Показатели смены">
+      <div class="hud__left">
+        <div class="stat stat--score">
+          <span class="stat__label">Баллы</span>
+          <div class="stat__row">
+            <b class="stat__value" id="score">0</b>
+            <span class="combo" id="comboChip" aria-label="Множитель серии: ×1">
+              <b id="comboMult">×1</b>
+              <span class="combo__pips" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+            </span>
+          </div>
+        </div>
+        <div class="stat stat--leads">
+          <span class="stat__label">Заявки</span>
+          <b class="stat__value stat__value--gold" id="leads">0</b>
+        </div>
+      </div>
+
+      <div class="timer" id="timerBox">
+        <span class="timer__phase" id="phaseName">Разогрев</span>
+        <b class="timer__clock" id="timer" aria-hidden="true">03:00</b>
+      </div>
+
+      <div class="hud__right">
+        <div class="budget" id="budgetBox">
+          <div class="budget__head">
+            <span class="stat__label">Бюджет</span>
+            <b class="budget__num" id="budgetNum">100%</b>
+          </div>
+          <div class="budget__bar" id="budgetBar" role="progressbar" aria-label="Бюджет" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <i id="budgetFill"></i>
+          </div>
+        </div>
+        <div class="hud__buttons">
+          <button class="iconbtn js-sound" type="button" aria-label="Выключить звук" title="Звук (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.4h3.3L12 5.4v13.2l-4.7-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path class="sound-on" d="M15.4 9.2a4.1 4.1 0 0 1 0 5.6M18 6.7a7.7 7.7 0 0 1 0 10.6" fill="none"/>
+              <path class="sound-off" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4" fill="none"/>
+            </svg>
+          </button>
+          <button class="iconbtn" id="pauseBtn" type="button" aria-label="Пауза" title="Пауза (Пробел)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6.4" y="5" width="4.1" height="14" rx="1.3" fill="currentColor"/>
+              <rect x="13.5" y="5" width="4.1" height="14" rx="1.3" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="phasebar" id="phaseBar" aria-hidden="true">
+      <div class="phasebar__seg" data-i="0"><i></i></div>
+      <div class="phasebar__seg" data-i="1"><i></i></div>
+      <div class="phasebar__seg" data-i="2"><i></i></div>
+    </div>
+
+    <section class="arena" id="arena" tabindex="-1" aria-label="Игровое поле">
+      <canvas id="game"></canvas>
+
+      <div class="phase-banner" id="phaseBanner" aria-hidden="true">
+        <span class="phase-banner__step" id="bannerStep">Минута 1 из 3</span>
+        <strong class="phase-banner__title" id="bannerTitle">Разогрев</strong>
+        <span class="phase-banner__sub" id="bannerSub">Клики и первые заявки. Привыкайте к темпу.</span>
+      </div>
+
+      <div class="offer-chip" id="offerChip" aria-hidden="true">
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+        <span>Оффер дня ×2</span>
+        <b id="offerTime">8,0 с</b>
+      </div>
+
+      <div class="track-chip" id="trackChip" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9.5 18V5.2L20 3.3v12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6.6" cy="18" r="3.1" fill="currentColor"/>
+          <circle cx="17.1" cy="16.1" r="3.1" fill="currentColor"/>
+        </svg>
+        <span id="trackName">Первый чек</span>
+      </div>
+
+      <div class="hint" id="controlHint" aria-hidden="true">Двигайте мышью <span>или</span> <kbd>←</kbd><kbd>→</kbd></div>
+
+      <button class="skip-show" id="skipShowBtn" type="button" aria-label="Пропустить шоу и начать раунд">
+        Пропустить шоу <kbd>Пробел</kbd>
+      </button>
+    </section>
+  </main>
+
+  <!-- МЕНЮ -->
+  <section class="screen screen--menu" id="menuScreen" aria-label="Главный экран">
+    <div class="menu">
+      <header class="menu__top">
+        <div class="brandmark">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+          <span class="brandmark__name">Ведьма трафика</span>
+          <span class="brandmark__tail">в Директе</span>
+        </div>
+        <div class="menu__top-right">
+          <button class="stats-link" id="statsOpenBtn" type="button" title="Статистика побед">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Статистика</span>
+            <b id="statsBadge">0</b>
+          </button>
+          <div class="menu__best"><span>Рекорд</span><b id="menuBest">—</b></div>
+          <button class="iconbtn js-sound" type="button" aria-label="Выключить звук" title="Звук (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.4h3.3L12 5.4v13.2l-4.7-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path class="sound-on" d="M15.4 9.2a4.1 4.1 0 0 1 0 5.6M18 6.7a7.7 7.7 0 0 1 0 10.6" fill="none"/>
+              <path class="sound-off" d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4" fill="none"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="menu__grid">
+        <div class="hero">
+          <p class="hero__lead"><span></span>Три минуты, чтобы вынырнуть из работы</p>
+          <h1 class="hero__title">
+            <span class="hero__line">Охота</span>
+            <span class="hero__line hero__line--outline">за заявками</span>
+          </h1>
+          <p class="hero__sub">Вы — сайт ведьмы трафика. Ловите клики, собирайте заявки и не дайте бюджету утечь.</p>
+          <div class="hero__cta">
+            <button class="btn btn--primary btn--big" id="startBtn" type="button">
+              <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+              Начать смену
+            </button>
+            <span class="hero__meta">Одна смена — 3:00<br>каждую минуту — сложнее</span>
+          </div>
+        </div>
+
+        <aside class="legend" aria-label="Что ловить в игре">
+          <div class="legend__head">
+            <h2>Что падает в сайт</h2>
+            <span>шпаргалка</span>
+          </div>
+          <ul class="legend__list">
+            <li>
+              <span class="tok tok--click" aria-hidden="true">клик</span>
+              <p><b>Клик</b><span>+10 баллов, растит серию</span></p>
+            </li>
+            <li>
+              <span class="tok tok--lead" aria-hidden="true">
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+                заявка
+              </span>
+              <p><b>Заявка</b><span>+100 баллов и +4 к бюджету</span></p>
+            </li>
+            <li>
+              <span class="tok tok--offer" aria-hidden="true"><span>×2</span></span>
+              <p><b>Оффер</b><span>×2 к очкам на 8 секунд</span></p>
+            </li>
+            <li>
+              <span class="tok tok--sliv" aria-hidden="true">−₽</span>
+              <p><b>Слив</b><span>−10 бюджета, серия сгорает</span></p>
+            </li>
+          </ul>
+          <p class="legend__foot">Упустили заявку — серия сгорает. Бюджет на нуле — финиш. Каждую минуту темп растёт, а на 2-й и 3-й минуте падает бонусный дождь.</p>
+        </aside>
+      </div>
+
+      <footer class="menu__foot">
+        <span><kbd>←</kbd><kbd>→</kbd> или мышь — двигать сайт</span>
+        <span><kbd>Пробел</kbd> — пауза</span>
+        <span><kbd>M</kbd> — звук и музыка</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ПАУЗА -->
+  <section class="screen screen--pause" id="pauseScreen" hidden>
+    <div class="pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <span class="pause__kicker">Пауза</span>
+      <h2 id="pauseTitle">Смена на паузе</h2>
+      <p>Можно выдохнуть. Таймер стоит и бюджет не тратится.</p>
+      <div class="pause__actions">
+        <button class="btn btn--primary" id="resumeBtn" type="button">Продолжить</button>
+        <button class="btn btn--ghost" id="restartBtn" type="button">Начать заново</button>
+        <button class="btn btn--text" id="pauseMenuBtn" type="button">В меню</button>
+      </div>
+      <span class="pause__hint"><kbd>Пробел</kbd> или <kbd>Esc</kbd> — продолжить</span>
+    </div>
+  </section>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <section class="screen screen--result" id="resultScreen" hidden>
+    <div class="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="result__head">
+        <div>
+          <p class="result__kicker" id="resultKicker">Смена 3:00</p>
+          <h2 id="resultTitle">Ваш улов за смену</h2>
+        </div>
+        <span class="record" id="newRecord" hidden>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+          Новый рекорд
+        </span>
+        <span class="result__best" id="resultBest" hidden>Рекорд: <b>—</b></span>
+      </div>
+
+      <div class="result__scorewrap">
+        <span class="result__score" id="resultScore">0</span>
+        <span class="result__unit">баллов</span>
+      </div>
+
+      <div class="result__rank">
+        <span class="rank" id="resultRank">Юнга аукциона</span>
+        <p id="resultPhrase">Первая смена — для разгона.</p>
+      </div>
+
+      <dl class="result__stats" id="resultStats">
+        <div><dt>Заявки</dt><dd id="statLeads">0</dd></div>
+        <div><dt>Клики</dt><dd id="statClicks">0</dd></div>
+        <div><dt>Максимум</dt><dd id="statMult">×1</dd></div>
+        <div><dt>Сливов</dt><dd id="statSlivs">0</dd></div>
+        <div><dt>Бюджет</dt><dd id="statBudget">100%</dd></div>
+      </dl>
+
+      <div class="result__actions">
+        <button class="btn btn--primary btn--big" id="againBtn" type="button">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+          Ещё смена
+        </button>
+        <button class="btn btn--ghost btn--big" id="menuBtn" type="button">В меню</button>
+      </div>
+      <p class="result__hint"><kbd>Enter</kbd> — сыграть ещё · <kbd>Esc</kbd> — в меню</p>
+    </div>
+  </section>
+
+  <!-- СТАТИСТИКА ПОБЕД -->
+  <section class="screen screen--stats" id="statsScreen" hidden>
+    <div class="stats" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="stats__head">
+        <div>
+          <p class="stats__kicker">Личный зачёт</p>
+          <h2 id="statsTitle">Статистика побед</h2>
+        </div>
+        <button class="btn btn--ghost stats__close" id="statsCloseBtn" type="button">Назад <kbd>Esc</kbd></button>
+      </div>
+
+      <div class="stats__empty" id="statsEmpty" hidden>
+        <div class="stats__empty-icon">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+        </div>
+        <h3>Пока ни одной победы</h3>
+        <p>Победа засчитывается, когда вы доживаете до конца смены: все три минуты позади, а бюджет не ушёл в ноль. Сыграйте первую смену — и здесь появится ваша статистика.</p>
+      </div>
+
+      <div class="stats__data" id="statsData">
+        <div class="stats__hero">
+          <div class="stats__wins-block">
+            <div class="stats__wins"><b id="statsWins">0</b><span>побед</span></div>
+            <p class="stats__wins-sub" id="statsWinsSub">из 0 смен · 0% побед</p>
+            <div class="stats__rate" aria-hidden="true"><i id="statsRateFill"></i></div>
+            <p class="stats__streak" id="statsStreak">Серия побед: 0 · лучшая: 0</p>
+          </div>
+          <div class="stats__best">
+            <p class="stats__mini">Лучший счёт</p>
+            <b class="stats__best-score" id="statsBestScore">—</b>
+            <span class="rank" id="statsBestRank" data-rank="0">Юнга аукциона</span>
+          </div>
+        </div>
+
+        <dl class="stats__totals">
+          <div><dt>Смен сыграно</dt><dd id="statsSessions">0</dd></div>
+          <div><dt>Заявок собрано</dt><dd id="statsLeads">0</dd></div>
+          <div><dt>Кликов поймано</dt><dd id="statsClicks">0</dd></div>
+          <div><dt>Офферов поймано</dt><dd id="statsOffers">0</dd></div>
+        </dl>
+
+        <div class="stats__history">
+          <div class="stats__history-head">
+            <h3>Последние смены</h3>
+            <span>до 8 последних</span>
+          </div>
+          <ul class="stats__list" id="statsHistory"></ul>
+        </div>
+      </div>
+
+      <div class="stats__actions">
+        <button class="btn btn--primary btn--big" id="statsPlayBtn" type="button">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.55 6.1 4.25 9.8 10.4 10.4-6.15.6-9.85 4.3-10.4 10.4C11.45 16.3 7.75 12.6 1.6 12 7.75 11.4 11.45 7.7 12 1.6Z"/></svg>
+          Сыграть смену
+        </button>
+        <button class="btn btn--ghost btn--big" id="statsBackBtn" type="button">В меню</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sr-only" id="live" aria-live="polite"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
