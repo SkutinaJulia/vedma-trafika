@@ -726,7 +726,7 @@
 
   // ============================================================
   //  МУЗЫКА: живые записанные треки (mp3) + синтезатор как запас
-  //  Файлы грузятся по одному: текущий и следующий трек.
+  //  Файлы грузятся по одному: текущий и заранее следующий.
   // ============================================================
   const MUSIC_FILES = [
     'assets/music/cauldron.mp3',
@@ -735,84 +735,53 @@
   ];
 
   const Music = (() => {
-    let ctx = null, bus = null;
-    const buffers = [null, null, null];
-    const loading = [null, null, null];
-    let source = null;
+    let el = null;
+    let timer = 0;
     let running = false, activeIndex = -1;
     let token = 0;
     let fallback = false;
     let pathMode = 'none';
-    let el = null;
-    let elTimer = 0;
-    const FILE_LOCAL = location.protocol === 'file:';
+    const pool = [null, null, null];
     const EL_VOLUME = 0.72;
-    const GAIN = 0.85;
-    const FILE_HP = 95;
-    const FILE_SHELF = -3.5;
 
-    function ensureChain() {
-      const c = Sound.ensure();
-      if (!c) return null;
-      if (ctx !== c || !bus) {
-        ctx = c;
-        bus = c.createGain();
-        bus.gain.value = 0.0001;
-        const hp = c.createBiquadFilter();
-        hp.type = 'highpass'; hp.frequency.value = FILE_HP; hp.Q.value = 0.7;
-        const shelf = c.createBiquadFilter();
-        shelf.type = 'lowshelf'; shelf.frequency.value = 240; shelf.gain.value = FILE_SHELF;
-        bus.connect(hp); hp.connect(shelf); shelf.connect(Sound.getMaster());
+    function getAudio(index) {
+      if (!pool[index]) {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.loop = true;
+        a.src = MUSIC_FILES[index];
+        pool[index] = a;
       }
-      return ctx;
+      return pool[index];
     }
 
-    function loadBuffer(index) {
-      if (FILE_LOCAL) return Promise.resolve(null);
-      if (index < 0 || index >= MUSIC_FILES.length) return Promise.resolve(null);
-      if (buffers[index]) return Promise.resolve(buffers[index]);
-      if (loading[index]) return loading[index];
-      const c = ensureChain();
-      if (!c) return Promise.resolve(null);
-      const p = fetch(MUSIC_FILES[index])
-        .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
-        .then((ab) => new Promise((resolve, reject) => {
-          let done = false;
-          const ok = (buf) => { if (done || !buf) return; done = true; resolve(buf); };
-          const err = (e) => { if (done) return; done = true; reject(e || new Error('decode')); };
-          try {
-            const pr = c.decodeAudioData(ab, ok, err);
-            if (pr && typeof pr.then === 'function') pr.then(ok, err);
-          } catch (e) { err(e); }
-        }))
-        .then((buf) => { buffers[index] = buf; return buf; })
-        .catch(() => { loading[index] = null; return null; });
-      loading[index] = p;
-      return p;
+    function clearTimer() {
+      if (timer) { clearInterval(timer); timer = 0; }
     }
 
     function preload(index) {
       if (!state.soundOn) return;
       if (index < 0 || index >= MUSIC_FILES.length) return;
-      loadBuffer(index);
+      try { getAudio(index); } catch (e) { /* ок */ }
     }
 
-    function stopSource(fade) {
-      if (!source) return;
-      const s = source;
-      source = null;
-      try {
-        if (ctx && bus) {
-          const now = ctx.currentTime;
-          if (typeof bus.gain.cancelAndHoldAtTime === 'function') bus.gain.cancelAndHoldAtTime(now);
-          else { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(GAIN, now); }
-          bus.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.03, fade));
+    function stopElement(fade) {
+      if (!el) return;
+      const a = el;
+      el = null;
+      clearTimer();
+      const startVol = a.volume;
+      const steps = Math.max(2, Math.round((fade || 0.08) * 1000 / 25));
+      let i = 0;
+      timer = window.setInterval(() => {
+        i++;
+        try { a.volume = Math.max(0.0001, startVol * (1 - i / steps)); } catch (e) { /* ок */ }
+        if (i >= steps) {
+          clearTimer();
+          try { a.pause(); } catch (e) { /* ок */ }
+          try { a.currentTime = 0; } catch (e) { /* ок */ }
         }
-      } catch (e) { /* ок */ }
-      window.setTimeout(() => {
-        try { s.stop(); } catch (e) { /* уже остановлен */ }
-        try { s.disconnect(); } catch (e) { /* ок */ }
-      }, Math.max(45, Math.round((fade + 0.09) * 1000)));
+      }, 25);
     }
 
     function startSynth(index) {
@@ -821,76 +790,31 @@
       MusicSynth.start(index);
     }
 
-    function startBuffer(index, buf, myToken) {
-      if (!running || activeIndex !== index || myToken !== token || !state.soundOn) return;
-      if (!buf) { startSynth(index); return; }
-      const c = ensureChain();
-      if (!c) return;
-      stopSource(0.1);
-      try {
-        const s = c.createBufferSource();
-        s.buffer = buf;
-        s.loop = true;
-        const now = c.currentTime;
-        bus.gain.cancelScheduledValues(now);
-        bus.gain.setValueAtTime(0.0001, now);
-        s.connect(bus);
-        s.start(now + 0.02);
-        bus.gain.linearRampToValueAtTime(GAIN, now + 0.45);
-        source = s;
-        pathMode = 'buffer';
-      } catch (e) {
-        startSynth(index);
-      }
-    }
-
-    // Локальный запуск (file://): mp3 играет через <audio>, fetch для file:// браузеры блокируют
-    function stopElement(fade, immediate) {
-      if (!el) return;
-      const a = el;
-      el = null;
-      if (elTimer) { clearInterval(elTimer); elTimer = 0; }
-      if (immediate || !fade || fade <= 0.03) {
-        try { a.pause(); } catch (e) { /* ок */ }
-        try { a.removeAttribute('src'); a.load(); } catch (e) { /* ок */ }
-        return;
-      }
-      const startVol = a.volume;
-      const steps = Math.max(2, Math.round((fade || 0.08) * 1000 / 30));
-      let i = 0;
-      elTimer = window.setInterval(() => {
-        i++;
-        try { a.volume = Math.max(0, startVol * (1 - i / steps)); } catch (e) { /* ок */ }
-        if (i >= steps) {
-          clearInterval(elTimer); elTimer = 0;
-          try { a.pause(); } catch (e) { /* ок */ }
-          try { a.removeAttribute('src'); a.load(); } catch (e) { /* ок */ }
-        }
-      }, 30);
-    }
-
     function startElement(index, myToken) {
       if (!running || activeIndex !== index || myToken !== token || !state.soundOn) return;
-      if (elTimer) { clearInterval(elTimer); elTimer = 0; }
+      clearTimer();
       if (el) { try { el.pause(); } catch (e) { /* ок */ } el = null; }
       try {
-        const a = new Audio(MUSIC_FILES[index]);
-        a.loop = true;
-        a.preload = 'auto';
+        const a = getAudio(index);
+        try { a.pause(); a.currentTime = 0; } catch (e) { /* ок */ }
         a.volume = 0.0001;
         el = a;
         pathMode = 'element';
         const p = a.play();
         const beginFade = () => {
-          if (myToken !== token || !running || activeIndex !== index || el !== a) { try { a.pause(); } catch (e) { /* ок */ } return; }
-          const steps = 15;
+          if (myToken !== token || !running || activeIndex !== index || el !== a) {
+            try { a.pause(); } catch (e) { /* ок */ }
+            return;
+          }
+          clearTimer();
           let i = 0;
-          elTimer = window.setInterval(() => {
+          const steps = 14;
+          timer = window.setInterval(() => {
+            if (el !== a) { clearTimer(); return; }
             i++;
-            if (el !== a) { clearInterval(elTimer); elTimer = 0; return; }
             try { a.volume = Math.min(EL_VOLUME, EL_VOLUME * (i / steps)); } catch (e) { /* ок */ }
-            if (i >= steps) { clearInterval(elTimer); elTimer = 0; }
-          }, 30);
+            if (i >= steps) clearTimer();
+          }, 25);
         };
         if (p && typeof p.then === 'function') {
           p.then(beginFade).catch(() => { if (el === a) el = null; startSynth(index); });
@@ -910,18 +834,11 @@
       running = true;
       activeIndex = idx;
       MusicSynth.stop(0.05);
-      stopElement(0, true);
-      if (fallback) { MusicSynth.start(idx); preload(idx + 1); return; }
-      if (FILE_LOCAL) { startElement(idx, myToken); return; }
-      const buf = buffers[idx];
-      if (buf) {
-        startBuffer(idx, buf, myToken);
+      clearTimer();
+      if (fallback) {
+        MusicSynth.start(idx);
       } else {
-        loadBuffer(idx).then((b) => {
-          if (myToken !== token || !running || activeIndex !== idx) return;
-          if (b) startBuffer(idx, b, myToken);
-          else startElement(idx, myToken);
-        });
+        startElement(idx, myToken);
       }
       preload(idx + 1);
     }
@@ -936,7 +853,6 @@
     function stop(fade = 0.2) {
       token++;
       running = false;
-      stopSource(fade);
       stopElement(fade);
       MusicSynth.stop(fade);
     }
