@@ -2961,6 +2961,9 @@
       if (e.detail > 0) { try { btn.blur(); } catch (err) { /* ок */ } }
     }));
 
+    // В игровом поле отключаем контекстное меню (правый клик и долгое нажатие на телефоне)
+    arena.addEventListener('contextmenu', (e) => e.preventDefault());
+
     arena.addEventListener('pointermove', setPointerFromEvent);
     arena.addEventListener('pointerdown', (e) => {
       if (state.mode === 'intermission') {
