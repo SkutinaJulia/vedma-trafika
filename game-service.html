@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Брендированная мини-игра под ключ — Ведьма трафика</title>
+<meta name="description" content="Брендированная браузерная мини-игра для бизнеса: ваш оффер, персонаж и заявки. Срок 3–10 дней, от 45 000 ₽. Пример — игра «Ведьма трафика: охота за заявками».">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23170C21'/%3E%3Cpath d='M16 4c.7 7.2 4.8 11.3 12 12-7.2.7-11.3 4.8-12 12-.7-7.2-4.8-11.3-12-12 7.2-.7 11.3-4.8 12-12Z' fill='%23FF3D6E'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Inter';src:url('assets/fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('assets/fonts/InterTight.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#0B0612;--plum:#170C21;--plum2:#2A1539;--ink:#FFF6F1;--pink:#FF3D6E;--rose:#FF8FAE;--lilac:#C7A5EA;--gold:#FFD166;--dim:rgba(255,246,241,.7);--faint:rgba(255,246,241,.48);--line:rgba(255,246,241,.14);--line2:rgba(255,246,241,.09);--display:'Inter Tight','Inter',sans-serif;--body:'Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{min-height:100vh;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;background:
+  radial-gradient(1000px 680px at 88% -8%,rgba(255,61,110,.22),transparent 62%),
+  radial-gradient(900px 680px at -8% 46%,rgba(199,165,234,.16),transparent 62%),
+  linear-gradient(160deg,#0B0612 0%,#150A1F 48%,#090411 100%);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.wrap{width:min(100%,1160px);margin:0 auto;padding:0 clamp(18px,4vw,32px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:26px 0 18px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand i{font-style:normal;color:var(--pink);font-size:19px}
+.brand span{font-family:var(--body);font-weight:500;font-size:14px;color:var(--faint)}
+.top-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--dim)}
+.top-links a:hover{color:var(--ink)}
+.top-cta{padding:10px 17px;border-radius:99px;background:var(--pink);color:#240711;font-family:var(--display);font-weight:800;font-size:14px;box-shadow:0 10px 26px rgba(255,61,110,.25);transition:transform .2s,background .2s}
+.top-cta:hover{background:#FF5A83;transform:translateY(-1px);color:#240711}
+.kicker{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:600;color:var(--rose);margin-bottom:16px}
+.kicker:before{content:"";width:30px;height:2px;background:var(--pink);border-radius:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(26px,4.5vw,54px);align-items:center;padding:26px 0 54px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(46px,6.3vw,84px);line-height:.9;letter-spacing:-.055em}
+h1 .out{display:block;color:transparent;-webkit-text-stroke:2.2px var(--pink);filter:drop-shadow(0 0 26px rgba(255,61,110,.2));margin-top:6px}
+.lead{max-width:550px;margin-top:22px;font-size:clamp(16px,1.45vw,19px);line-height:1.5;color:var(--dim)}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 26px;border-radius:99px;border:1px solid transparent;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.015em;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;white-space:nowrap}
+.btn--primary{background:var(--pink);color:#240711;box-shadow:0 16px 40px rgba(255,61,110,.3)}
+.btn--primary:hover{background:#FF5A83;transform:translateY(-2px);box-shadow:0 20px 48px rgba(255,61,110,.4)}
+.btn--ghost{border-color:rgba(255,246,241,.22);background:rgba(255,246,241,.05);color:var(--ink)}
+.btn--ghost:hover{border-color:rgba(255,143,174,.6);background:rgba(255,143,174,.1);transform:translateY(-2px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(23,12,33,.55);font-size:12.5px;font-weight:600;color:rgba(255,246,241,.78)}
+.chip b{color:var(--gold);font-family:var(--display);font-weight:800}
+.hero-visual{position:relative}
+.shot{border-radius:22px;overflow:hidden;border:1px solid rgba(255,246,241,.16);box-shadow:0 34px 80px rgba(0,0,0,.55);transform:rotate(1.4deg);background:#120A1D}
+.shot img{display:block;width:100%;height:auto}
+.float-card{position:absolute;left:-16px;bottom:-22px;padding:14px 18px;border-radius:18px;border:1px solid rgba(255,209,102,.4);background:rgba(23,12,33,.92);backdrop-filter:blur(10px);box-shadow:0 18px 46px rgba(0,0,0,.5);transform:rotate(-2.2deg);max-width:250px}
+.float-card b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.03em;color:var(--gold)}
+.float-card span{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:var(--dim)}
+section{padding:46px 0}
+.sec-kicker{font-size:13px;font-weight:600;color:var(--rose);margin-bottom:8px}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4vw,48px);line-height:1.02;letter-spacing:-.045em;margin-bottom:16px}
+.sec-lead{max-width:660px;font-size:17px;line-height:1.55;color:var(--dim);margin-bottom:28px}
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.benefit{padding:22px 24px;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(155deg,rgba(42,21,57,.58),rgba(23,12,33,.5));display:flex;gap:16px;align-items:flex-start}
+.benefit .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,61,110,.14);border:1px solid rgba(255,61,110,.42);color:var(--rose);font-family:var(--display);font-weight:800;font-size:15px}
+.benefit b{display:block;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.benefit span{display:block;margin-top:5px;font-size:14.5px;line-height:1.5;color:var(--dim)}
+.included{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 40px;border-top:1px solid var(--line);padding-top:22px}
+.inc{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:15.5px;line-height:1.45;color:var(--dim)}
+.inc .tick{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,61,110,.15);border:1px solid rgba(255,61,110,.45);display:grid;place-items:center;margin-top:1px}
+.inc .tick svg{width:12px;height:12px;stroke:var(--pink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inc b{color:var(--ink);font-weight:600}
+.pricing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.price{position:relative;display:flex;flex-direction:column;padding:26px 22px 22px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(42,21,57,.62),rgba(23,12,33,.72))}
+.price--hot{border-color:rgba(255,61,110,.55);background:linear-gradient(160deg,rgba(255,61,110,.16),rgba(42,21,57,.72) 42%,rgba(23,12,33,.82));box-shadow:0 26px 70px rgba(255,61,110,.14)}
+.price-tag{position:absolute;right:18px;top:18px;padding:5px 10px;border-radius:99px;background:var(--pink);color:#240711;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.01em}
+.price h3{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:-.03em;line-height:1.1}
+.price .for{margin-top:4px;font-size:13px;color:var(--faint);min-height:36px}
+.price .amount{margin-top:16px;font-family:var(--display);font-weight:800;font-size:42px;line-height:1;letter-spacing:-.045em;color:var(--ink)}
+.price .term{margin-top:6px;font-size:13px;color:var(--rose);font-weight:600}
+.price ul{list-style:none;margin:18px 0 22px;padding-top:16px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.42;color:var(--dim);flex:1}
+.price li{display:flex;gap:9px;align-items:flex-start}
+.price li:before{content:"✦";color:var(--pink);font-size:11px;line-height:1.7;flex:none}
+.price .btn{min-height:46px;font-size:15px;width:100%}
+.price-note{margin-top:16px;font-size:13px;line-height:1.55;color:var(--faint)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:step}
+.step{position:relative;padding:20px 18px 18px;border-radius:20px;border:1px solid var(--line2);background:rgba(23,12,33,.5)}
+.step .sn{font-family:var(--display);font-weight:800;font-size:13px;color:var(--pink);letter-spacing:.06em}
+.step b{display:block;margin-top:8px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.step span{display:block;margin-top:5px;font-size:13.5px;line-height:1.45;color:var(--dim)}
+.case{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center;padding:clamp(20px,3vw,34px);border-radius:28px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(42,21,57,.72),rgba(23,12,33,.74));box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.case-shot{border-radius:18px;overflow:hidden;border:1px solid rgba(255,246,241,.15);box-shadow:0 20px 50px rgba(0,0,0,.45);transform:rotate(-1.4deg)}
+.case-shot img{display:block;width:100%;height:auto}
+.case h3{font-family:var(--display);font-weight:800;font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;line-height:1.06;margin-bottom:10px}
+.case p{color:var(--dim);font-size:15.5px;line-height:1.55;margin-bottom:10px}
+.case-stats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.case-actions{display:flex;flex-wrap:wrap;gap:10px}
+.case-actions .btn{min-height:46px;font-size:15px;padding:0 20px}
+.cta-band{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:clamp(24px,3.5vw,38px);border-radius:28px;background:linear-gradient(120deg,rgba(255,61,110,.2),rgba(199,165,234,.12) 55%,rgba(23,12,33,.6));border:1px solid rgba(255,143,174,.32)}
+.cta-band h2{margin-bottom:8px;font-size:clamp(28px,3.4vw,42px)}
+.cta-band p{max-width:560px;color:var(--dim);font-size:16px}
+.cta-band .actions{display:flex;flex-wrap:wrap;gap:10px}
+footer{padding:30px 0 44px;border-top:1px solid var(--line2);margin-top:20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;font-size:13px;color:var(--faint)}
+footer a{color:var(--dim)}
+footer a:hover{color:var(--ink)}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:14px}
+  .hero-visual{max-width:620px}
+  .pricing{grid-template-columns:1fr}
+  .price .for{min-height:0}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case{grid-template-columns:1fr}
+  .case-shot{max-width:560px}
+}
+@media (max-width:640px){
+  .benefits,.included{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .top-links a:first-child{display:none}
+  .float-card{left:8px;bottom:-18px;max-width:220px;padding:11px 14px}
+  .float-card b{font-size:25px}
+  section{padding:34px 0}
+  .hero-actions .btn,.cta-band .actions .btn{width:100%}
+  .cta-band{padding:22px 18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html"><i>✦</i> Ведьма трафика <span>в Директе</span></a>
+    <nav class="top-links">
+      <a href="index.html">Демо-игра</a>
+      <a href="#pricing">Цены</a>
+      <a href="#case">Кейс</a>
+      <a class="top-cta" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%83%D1%8E%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83%20%D0%BF%D0%BE%D0%B4%20%D0%BA%D0%BB%D1%8E%D1%87.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20...%20%D0%A1%D1%80%D0%BE%D0%BA%D0%B8%3A%20..." target="_blank" rel="noopener">Хочу такую игру</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">Услуга · мини-игры для бизнеса</div>
+      <h1>Игра-магнит<span class="out">под ваш бизнес</span></h1>
+      <p class="lead">Брендированная браузерная мини-игра, которую клиент проходит за 3 минуты — и запоминает ваш оффер. Как «Ведьма трафика» для моего сообщества, только про вашу нишу, с вашим персонажем и вашей кнопкой действия.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%83%D1%8E%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83%20%D0%BF%D0%BE%D0%B4%20%D0%BA%D0%BB%D1%8E%D1%87.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20...%20%D0%A1%D1%80%D0%BE%D0%BA%D0%B8%3A%20..." target="_blank" rel="noopener">Хочу такую игру</a>
+        <a class="btn btn--ghost" href="index.html">Играть в демо</a>
+      </div>
+      <div class="hero-meta">
+        <span class="chip"><b>3–10 дней</b> срок</span>
+        <span class="chip">от <b>45 000 ₽</b></span>
+        <span class="chip">ВК Mini App + сайт</span>
+        <span class="chip">исходники у вас</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="shot"><img src="assets/promo-vk.jpg" alt="Пример игры «Ведьма трафика: охота за заявками»"></div>
+      <div class="float-card"><b>0 ₽</b><span>за хостинг и VK Mini App: публикуем на бесплатных площадках</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-kicker">Зачем это бизнесу</div>
+    <h2>Не баннер, а три минуты внимания</h2>
+    <p class="sec-lead">Рекламу пролистывают, а игру проходят до конца. Внутри — ваш продукт, оффер и повод оставить заявку.</p>
+    <div class="benefits">
+      <div class="benefit"><div class="n">1</div><div><b>Клиент сам нажимает «играть»</b><span>Не нужно уговаривать «посмотреть презентацию»: короткая игра вовлекает с первого экрана и держит до результата.</span></div></div>
+      <div class="benefit"><div class="n">2</div><div><b>Оффер запоминается</b><span>Персонаж, правила и приз зашиты в механику. Человек три минуты взаимодействует с вашим брендом, а не пролистывает его.</span></div></div>
+      <div class="benefit"><div class="n">3</div><div><b>Есть повод написать</b><span>После игры — рекорд, ранг и кнопка целевого действия: «получить расчёт», «записаться», «написать в Телеграм».</span></div></div>
+      <div class="benefit"><div class="n">4</div><div><b>Работает везде</b><span>Одна игра — на сайте, в ВК Mini App, в постах и рассылках. Без установки, с телефона и компьютера, открывается по ссылке.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-kicker">Что входит</div>
+    <h2>Игра под ключ, а не «движок»</h2>
+    <div class="included">
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Механика под вашу задачу.</b> Ловля лидов, выбор услуги, квиз-аркада, накопление баллов — под нишу и оффер.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Брендинг.</b> Ваши цвета, логотип, персонаж, название раундов, призы и формулировки.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Экран результата с целевым действием.</b> Кнопка ведёт в Telegram, WhatsApp, MAX или на форму сайта.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Рекорды и статистика.</b> Локальные, без сбора персональных данных: игрок видит прогресс и возвращается.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Адаптив под телефон и компьютер.</b> Проверяем на популярных размерах экрана и в ВК.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Публикация и исходники.</b> Выкладываем на ваш хостинг и/или в ВК, отдаём все файлы — игра остаётся у вас.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Звук и музыка.</b> Синтезированные или подобранные треки, без чужих лицензионных сюрпризов.</span></div>
+      <div class="inc"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span><b>Промо-материалы.</b> Картинка для поста и текст-анонс, чтобы игру сразу можно было показать аудитории.</span></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-kicker">Форматы и цены</div>
+    <h2>Три варианта — от быстрого до кампании</h2>
+    <p class="sec-lead">Цены ориентировочные. Точная смета — после короткого брифа: зависит от механики, объёма графики и количества площадок.</p>
+    <div class="pricing">
+      <div class="price">
+        <h3>Экспресс</h3>
+        <p class="for">Быстро показать бренд и собрать первые переходы</p>
+        <div class="amount">45 000 ₽</div>
+        <div class="term">срок 3–5 дней</div>
+        <ul>
+          <li>Готовая механика из демо, адаптированная под вашу нишу</li>
+          <li>Ваши цвета, логотип, оффер и текст на карточках</li>
+          <li>Кнопка целевого действия на экране результата</li>
+          <li>Рекорд и адаптив под телефон</li>
+          <li>Публикация на вашем сайте или в ВК</li>
+          <li>1 раунд правок</li>
+        </ul>
+        <a class="btn btn--ghost" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83%20%D0%B2%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B5%20%C2%AB%D0%AD%D0%BA%D1%81%D0%BF%D1%80%D0%B5%D1%81%D1%81%C2%BB.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20..." target="_blank" rel="noopener">Обсудить «Экспресс»</a>
+      </div>
+      <div class="price price--hot">
+        <span class="price-tag">Чаще всего выбирают</span>
+        <h3>Под ключ</h3>
+        <p class="for">Своя игра с уникальным персонажем и анимацией</p>
+        <div class="amount">75 000 ₽</div>
+        <div class="term">срок 7–10 дней</div>
+        <ul>
+          <li>Индивидуальная механика и сценарий под нишу</li>
+          <li>Уникальный 3D-персонаж и 5–7 анимаций</li>
+          <li>Музыка, звуки и оформление в вашем стиле</li>
+          <li>Статистика, рекорды и кнопка заявки</li>
+          <li>Публикация на сайте + ВК Mini App</li>
+          <li>Промо-картинка и текст поста</li>
+          <li>2 итерации правок</li>
+        </ul>
+        <a class="btn btn--primary" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83%20%C2%AB%D0%9F%D0%BE%D0%B4%20%D0%BA%D0%BB%D1%8E%D1%87%C2%BB.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20..." target="_blank" rel="noopener">Хочу «Под ключ»</a>
+      </div>
+      <div class="price">
+        <h3>Кампания</h3>
+        <p class="for">Игра как часть запуска или рекламной кампании</p>
+        <div class="amount">от 120 000 ₽</div>
+        <div class="term">срок от 14 дней</div>
+        <ul>
+          <li>Игра «Под ключ» под вашу кампанию</li>
+          <li>Связка с сайтом, Директом или лид-формой</li>
+          <li>Промо-креативы и тексты для постов и рассылок</li>
+          <li>Сценарий вовлечения и приз за прохождение</li>
+          <li>Поддержка и правки 30 дней после запуска</li>
+          <li>Короткий отчёт по вовлечению</li>
+        </ul>
+        <a class="btn btn--ghost" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83-%D0%BA%D0%B0%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8E.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20..." target="_blank" rel="noopener">Обсудить кампанию</a>
+      </div>
+    </div>
+    <p class="price-note">Не входит в стоимость: платный трафик, сложные 3D-миры и уровни, платежи и покупки внутри игры, разработка мобильного приложения. Поддержка после запуска — 5 000–15 000 ₽ в месяц по договорённости. Срочный запуск — +30% к смете.</p>
+  </section>
+
+  <section>
+    <div class="sec-kicker">Как проходит работа</div>
+    <h2>От брифа до ссылки — четыре шага</h2>
+    <div class="steps">
+      <div class="step"><div class="sn">ШАГ 01</div><b>Бриф, 15 минут</b><span>Ниша, продукт, оффер, аудитория и что должно произойти после игры.</span></div>
+      <div class="step"><div class="sn">ШАГ 02</div><b>Сценарий и прототип</b><span>Через 1–2 дня показываю структуру, тексты и механику будущей игры.</span></div>
+      <div class="step"><div class="sn">ШАГ 03</div><b>Сборка и брендинг</b><span>Рисую персонажа и оформление, собираю игру, подключаю звук и кнопки заявок.</span></div>
+      <div class="step"><div class="sn">ШАГ 04</div><b>Публикация и передача</b><span>Выкладываю на сайт и/или в ВК, проверяю на телефоне, отдаю исходники.</span></div>
+    </div>
+  </section>
+
+  <section id="case">
+    <div class="sec-kicker">Кейс</div>
+    <h2>«Ведьма трафика: охота за заявками»</h2>
+    <div class="case">
+      <div class="case-shot"><img src="assets/promo-vk.jpg" alt="Кейс: игра «Ведьма трафика: охота за заявками»"></div>
+      <div>
+        <h3>Сделала игру для сообщества — и она уже играется в ВК</h3>
+        <p>Короткая аркада на 3 минуты: игрок становится сайтом ведьмы трафика, ловит клики, заявки и офферы, обходит слив бюджета. Каждую минуту сложнее, между раундами выходит 3D-ведьмочка с табличкой, в конце — ранг, рекорд и статистика побед.</p>
+        <p>Игра опубликована как <a href="https://vk.com/app54987697" target="_blank" rel="noopener" style="color:var(--rose)">VK Mini App</a> и на <a href="index.html" style="color:var(--rose)">отдельной странице</a>, к ней сделаны промо-картинка и пост в сообществе. Хостинг и размещение — бесплатные.</p>
+        <div class="case-stats">
+          <span class="chip"><b>3:00</b> смена</span>
+          <span class="chip"><b>3</b> раунда</span>
+          <span class="chip"><b>3</b> мелодии</span>
+          <span class="chip"><b>1</b> 3D-персонаж</span>
+        </div>
+        <div class="case-actions">
+          <a class="btn btn--primary" href="index.html">Играть в демо</a>
+          <a class="btn btn--ghost" href="https://vk.com/wall-199996545_166" target="_blank" rel="noopener">Пост с игрой</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-band">
+      <div>
+        <h2>Хочу такую же игру</h2>
+        <p>Напишите в Telegram — пришлю пример под вашу нишу и смету. Достаточно назвать бизнес и какую задачу должна решать игра.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="https://t.me/JuliaSkutina?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%AE%D0%BB%D0%B8%D1%8F%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%83%D1%8E%20%D0%BC%D0%B8%D0%BD%D0%B8-%D0%B8%D0%B3%D1%80%D1%83%20%D0%BF%D0%BE%D0%B4%20%D0%BA%D0%BB%D1%8E%D1%87.%20%D0%9D%D0%B8%D1%88%D0%B0%3A%20...%20%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20...%20%D0%A1%D1%80%D0%BE%D0%BA%D0%B8%3A%20..." target="_blank" rel="noopener">Написать в Telegram</a>
+        <a class="btn btn--ghost" href="https://vk.com/juliadirect" target="_blank" rel="noopener">Сообщество ВК</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Юлия Скутина · Ведьма трафика в Директе</span>
+    <span><a href="index.html">Играть</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="https://t.me/JuliaSkutina" target="_blank" rel="noopener">Telegram</a></span>
+  </footer>
+</div>
+</body>
+</html>
