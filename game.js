@@ -968,7 +968,7 @@
       c.lineWidth = 2;
       c.beginPath(); c.arc(cx, cy, 45, 0, TAU); c.stroke();
       c.fillStyle = '#260711';
-      c.font = '800 31px "Inter Tight", "Inter", sans-serif';
+      c.font = '800 31px "Manrope", "Inter", sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText('клик', cx, cy + 2.5);
@@ -1000,7 +1000,7 @@
       c.beginPath(); c.arc(cx, cy, 46.5, 0, TAU); c.stroke();
       starShape(c, cx, cy - 19, 11.5, 3.7, '#3B2200');
       c.fillStyle = '#3B2200';
-      c.font = '800 25px "Inter Tight", "Inter", sans-serif';
+      c.font = '800 25px "Manrope", "Inter", sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText('заявка', cx, cy + 15.5);
@@ -1038,7 +1038,7 @@
       c.fill();
       c.restore();
       c.fillStyle = '#26113D';
-      c.font = '900 41px "Inter Tight", "Inter", sans-serif';
+      c.font = '900 41px "Manrope", "Inter", sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText('×2', cx, cy + 2.5);
@@ -1078,7 +1078,7 @@
       c.lineWidth = 1.6;
       c.beginPath(); c.arc(cx, cy, 41, 0, TAU); c.stroke();
       c.fillStyle = '#FF9278';
-      c.font = '900 40px "Inter Tight", "Inter", sans-serif';
+      c.font = '900 40px "Manrope", "Inter", sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText('−₽', cx, cy + 2.5);
@@ -1869,7 +1869,7 @@
     fillRR(ctx, ctaX, ctaY, ctaW, ctaH, ctaH / 2, hurt > 0.03 ? '#FFC3B5' : (offerK > 0.45 ? '#EADBFF' : '#FF3D6E'));
     ctx.restore();
     ctx.fillStyle = offerK > 0.45 ? '#26113D' : '#240711';
-    ctx.font = `800 ${Math.max(9.5, Math.min(11, w * 0.063))}px "Inter Tight", "Inter", sans-serif`;
+    ctx.font = `800 ${Math.max(9.5, Math.min(11, w * 0.063))}px "Manrope", "Inter", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('заявка', ctaX + ctaW / 2, ctaY + ctaH / 2 + 0.5);
@@ -1958,7 +1958,7 @@
       ctx.translate(f.x, f.y);
       ctx.scale(scale, scale);
       ctx.globalAlpha = a;
-      ctx.font = `800 ${f.size}px "Inter Tight", "Inter", sans-serif`;
+      ctx.font = `800 ${f.size}px "Manrope", "Inter", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -2113,7 +2113,7 @@
     rr(c, -56.5, -42.5, 113, 24, 12);
     c.stroke();
     c.fillStyle = '#2B0613';
-    c.font = '800 16.5px "Inter Tight", "Inter", sans-serif';
+    c.font = '800 16.5px "Manrope", "Inter", sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(`РАУНД ${roundIndex + 1}`, 0, -30);
@@ -2121,10 +2121,10 @@
     // название раунда с лёгким тиснением
     const name = PHASES[roundIndex].name;
     let fs = 39;
-    c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
+    c.font = `800 ${fs}px "Manrope", "Inter", sans-serif`;
     while (c.measureText(name).width > 214 && fs > 22) {
       fs -= 1;
-      c.font = `800 ${fs}px "Inter Tight", "Inter", sans-serif`;
+      c.font = `800 ${fs}px "Manrope", "Inter", sans-serif`;
     }
     c.fillStyle = 'rgba(255,255,255,.88)';
     c.fillText(name, 0, 8.4);
