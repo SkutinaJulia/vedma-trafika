@@ -332,9 +332,9 @@
         tone(990 + level * 110, 0.16, 'sine', 0.02, 0.07);
       },
       sliv() {
-        tone(175, 0.3, 'sawtooth', 0.06, 0, 58);
-        noise(0.24, 0.13, 0, 340);
-        tone(70, 0.22, 'sine', 0.06, 0, 42);
+        tone(185, 0.26, 'sawtooth', 0.05, 0, 105);
+        noise(0.2, 0.09, 0, 420);
+        tone(128, 0.16, 'triangle', 0.03, 0, 100);
       },
       missLead() {
         tone(330, 0.12, 'sine', 0.028);
@@ -361,95 +361,42 @@
   })();
 
   // ============================================================
-  //  МУЗЫКА: три оригинальных бита (WebAudio, без файлов)
-  //  «Первый чек» → «Ставки выше» → «Ночь распродаж»
+  //  МУЗЫКА: три оригинальных «ведьминских» вальса (WebAudio, без файлов)
+  //  «Полночный котёл» → «Тёмный лес» → «Шабаш в полночь»
+  //  Без саб-баса и тяжёлого кика: телефонные динамики не хрипят.
   // ============================================================
   const TRACKS = [
     {
-      name: 'Первый чек', bpm: 84, swing: 0.16, level: 1,
-      chords: [[57, 60, 64, 67], [53, 57, 60, 64], [52, 55, 59, 60], [50, 55, 59, 62]],
-      roots: [45, 41, 36, 43],
-      kick: [[0, 7, 10], [0, 7, 10, 14], [0, 3, 7, 10], [0, 7, 10, 13]],
-      snare: [[4, 12], [4, 12], [4, 12], [4, 12]],
-      clap: [[], [], [], []],
-      hat: [[0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 4, 6, 8, 10, 12], [0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 4, 6, 8, 10, 12]],
-      ghostHat: [[3, 11], [3, 11, 15], [3, 7, 11], [3, 7, 11, 15]],
-      openHat: [[], [14], [], [14]],
-      bass: [
-        [[0, 0, 5, 1], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [14, 12, 2, 0.55]],
-        [[0, 0, 5, 1], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [14, 12, 2, 0.55]],
-        [[0, 0, 5, 1], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [14, 12, 2, 0.55]],
-        [[0, 0, 4, 1], [6, 0, 2, 0.7], [10, 7, 3, 0.85], [14, 12, 2, 0.55]],
-      ],
-      keys: [
-        [[0, 5, 1], [10, 3, 0.55]],
-        [[0, 5, 1], [10, 3, 0.55]],
-        [[0, 5, 1], [10, 3, 0.55]],
-        [[0, 5, 1], [10, 3, 0.55]],
-      ],
-      lead: [
-        [[6, 76, 2, 0.7], [14, 72, 2, 0.55]],
-        [[6, 72, 2, 0.7], [14, 69, 2, 0.55]],
-        [[6, 76, 2, 0.7], [14, 79, 2, 0.55]],
-        [[6, 74, 2, 0.7], [10, 71, 2, 0.55]],
+      name: 'Полночный котёл', bpm: 108, stepsPerBar: 12, swing: 0.02, level: 1,
+      leadInst: 'celesta', arpInst: 'harp', chickInst: 'harp',
+      levels: { arp: 0.054, lead: 0.085, pad: 0.03, chick: 0.024, bass: 0.13, shaker: 0.026, bell: 0.036, drum: 0.085 },
+      bars: [
+        { chord: [57, 60, 64], bass: 45, arp: [57, 64, 69, 72, 69, 64], mel: [[0, 76, 5], [6, 81, 4], [10, 79, 2]] },
+        { chord: [53, 57, 60, 64], bass: 41, arp: [53, 60, 65, 69, 72, 69], mel: [[0, 72, 4], [4, 77, 4], [8, 76, 4]] },
+        { chord: [50, 57, 62, 65], bass: 50, arp: [50, 57, 62, 65, 69, 65], mel: [[0, 77, 4], [4, 76, 4], [8, 74, 4]] },
+        { chord: [52, 56, 59, 62], bass: 52, arp: [52, 59, 64, 68, 71, 68], mel: [[0, 71, 4], [4, 74, 4], [8, 76, 4]] },
       ],
     },
     {
-      name: 'Ставки выше', bpm: 90, swing: 0.12, level: 1,
-      chords: [[53, 57, 60, 64], [58, 62, 65, 69], [55, 58, 62, 65], [57, 61, 64, 67]],
-      roots: [38, 46, 43, 45],
-      kick: [[0, 3, 7, 10], [0, 6, 10, 14], [0, 3, 7, 10, 13], [0, 7, 10, 12, 14]],
-      snare: [[4, 12], [4, 12], [4, 12], [4, 12]],
-      clap: [[12], [12], [12], [12]],
-      hat: [[0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 3, 4, 6, 8, 10, 12], [0, 2, 4, 6, 8, 10, 11, 12], [0, 2, 3, 4, 6, 8, 10, 12]],
-      ghostHat: [[7, 15], [7, 15], [3, 7, 15], [3, 7, 15]],
-      openHat: [[], [14], [14], [14]],
-      bass: [
-        [[0, 0, 3, 1], [3, 0, 3, 0.65], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [13, 0, 2, 0.6]],
-        [[0, 0, 3, 1], [3, 0, 3, 0.65], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [13, 0, 2, 0.6]],
-        [[0, 0, 3, 1], [3, 0, 3, 0.65], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [13, 0, 2, 0.6]],
-        [[0, 0, 3, 1], [3, 0, 3, 0.65], [7, 0, 2, 0.7], [10, 7, 3, 0.85], [13, 0, 2, 0.6]],
-      ],
-      keys: [
-        [[0, 4, 1], [6, 2, 0.5], [10, 4, 0.8]],
-        [[0, 4, 1], [6, 2, 0.5], [10, 4, 0.8]],
-        [[0, 4, 1], [6, 2, 0.5], [10, 4, 0.8]],
-        [[0, 4, 1], [6, 2, 0.5], [10, 4, 0.8]],
-      ],
-      lead: [
-        [[6, 74, 2, 0.6], [10, 77, 1, 0.5], [14, 81, 2, 0.55]],
-        [[6, 74, 2, 0.6], [10, 77, 2, 0.55], [14, 79, 2, 0.55]],
-        [[6, 79, 2, 0.6], [10, 77, 1, 0.5], [14, 74, 2, 0.55]],
-        [[6, 76, 2, 0.6], [10, 81, 1, 0.55], [14, 79, 2, 0.55]],
+      name: 'Тёмный лес', bpm: 116, stepsPerBar: 12, swing: 0.03, level: 1,
+      leadInst: 'pluck', arpInst: 'celesta', chickInst: 'harp',
+      levels: { arp: 0.048, lead: 0.07, pad: 0.03, chick: 0.022, bass: 0.13, shaker: 0.028, bell: 0.034, drum: 0.08 },
+      bars: [
+        { chord: [50, 57, 62, 65], bass: 50, arp: [62, 65, 69, 74, 69, 65], mel: [[0, 74, 4], [4, 77, 4], [8, 76, 4]] },
+        { chord: [58, 62, 65, 70], bass: 46, arp: [58, 65, 70, 74, 70, 65], mel: [[0, 74, 4], [4, 77, 4], [8, 74, 4]] },
+        { chord: [55, 58, 62, 65], bass: 43, arp: [55, 62, 67, 70, 67, 62], mel: [[0, 70, 4], [4, 74, 4], [8, 77, 4]] },
+        { chord: [57, 61, 64, 67], bass: 45, arp: [57, 64, 69, 73, 69, 64], mel: [[0, 76, 4], [4, 73, 4], [8, 69, 4]] },
       ],
     },
     {
-      name: 'Ночь распродаж', bpm: 98, swing: 0.07, level: 0.95,
-      chords: [[52, 55, 59, 62], [48, 52, 55, 59], [50, 55, 59, 62], [50, 54, 57, 60]],
-      roots: [40, 36, 43, 38],
-      kick: [[0, 4, 7, 10, 12], [0, 4, 6, 8, 11, 14], [0, 4, 7, 10, 12], [0, 4, 6, 8, 10, 12, 15]],
-      snare: [[4, 12], [4, 12], [4, 12], [4, 12]],
-      clap: [[12], [4, 12], [12], [4, 12]],
-      hat: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 4, 8, 12], [0, 4, 8, 12]],
-      ghostHat: [[1, 3, 5, 7, 9, 11, 13, 15], [1, 3, 5, 7, 9, 11, 13, 15], [1, 3, 5, 7, 9, 11, 13, 15], [1, 3, 5, 7, 9, 11, 13, 15]],
-      openHat: [[2, 6, 10, 14], [2, 6, 10, 14], [2, 6, 10, 14], [2, 6, 10, 14]],
-      bass: [
-        [[0, 0, 2, 1], [2, 0, 2, 0.6], [4, 0, 2, 0.85], [6, 0, 2, 0.6], [8, 0, 2, 0.95], [10, 0, 2, 0.6], [12, 7, 2, 0.8], [14, 12, 2, 0.65]],
-        [[0, 0, 2, 1], [2, 0, 2, 0.6], [4, 0, 2, 0.85], [6, 0, 2, 0.6], [8, 0, 2, 0.95], [10, 0, 2, 0.6], [12, 7, 2, 0.8], [14, 12, 2, 0.65]],
-        [[0, 0, 2, 1], [2, 0, 2, 0.6], [4, 0, 2, 0.85], [6, 0, 2, 0.6], [8, 0, 2, 0.95], [10, 0, 2, 0.6], [12, 7, 2, 0.8], [14, 12, 2, 0.65]],
-        [[0, 0, 2, 1], [2, 0, 2, 0.6], [4, 0, 2, 0.85], [6, 0, 2, 0.6], [8, 0, 2, 0.95], [10, 0, 2, 0.6], [12, 7, 2, 0.8], [14, 12, 2, 0.65]],
-      ],
-      keys: [
-        [[0, 3, 1], [6, 2, 0.5], [10, 3, 0.75], [14, 2, 0.5]],
-        [[0, 3, 1], [6, 2, 0.5], [10, 3, 0.75], [14, 2, 0.5]],
-        [[0, 3, 1], [6, 2, 0.5], [10, 3, 0.75], [14, 2, 0.5]],
-        [[0, 3, 1], [6, 2, 0.5], [10, 3, 0.75], [14, 2, 0.5]],
-      ],
-      lead: [
-        [[0, 76, 2, 0.55], [4, 79, 1, 0.5], [6, 81, 2, 0.6], [12, 83, 2, 0.55], [14, 81, 1, 0.5]],
-        [[2, 79, 2, 0.55], [6, 76, 2, 0.55], [10, 79, 1, 0.5], [12, 81, 2, 0.6], [14, 83, 1, 0.5]],
-        [[0, 83, 2, 0.55], [4, 81, 1, 0.5], [6, 79, 2, 0.6], [10, 81, 1, 0.5], [12, 83, 2, 0.55], [14, 86, 2, 0.6]],
-        [[0, 83, 2, 0.55], [4, 81, 1, 0.5], [6, 79, 2, 0.55], [10, 81, 1, 0.5], [12, 83, 2, 0.55], [14, 76, 2, 0.6]],
+      name: 'Шабаш в полночь', bpm: 126, stepsPerBar: 12, swing: 0.015, level: 0.97,
+      leadInst: 'celesta', arpInst: 'pluck', chickInst: 'pluck',
+      levels: { arp: 0.046, lead: 0.08, pad: 0.028, chick: 0.022, bass: 0.13, shaker: 0.03, bell: 0.038, drum: 0.085 },
+      bars: [
+        { chord: [52, 55, 59, 62], bass: 52, arp: [52, 59, 64, 67, 71, 76], mel: [[0, 76, 2], [2, 79, 2], [4, 83, 2], [6, 81, 2], [8, 79, 4]] },
+        { chord: [48, 52, 55, 59], bass: 48, arp: [48, 55, 60, 64, 67, 72], mel: [[0, 79, 2], [2, 76, 2], [4, 72, 4], [8, 74, 4]] },
+        { chord: [45, 52, 57, 60, 64], bass: 45, arp: [57, 64, 69, 72, 76, 81], mel: [[0, 81, 2], [2, 79, 2], [4, 76, 2], [6, 74, 2], [8, 72, 4]] },
+        { chord: [59, 63, 66, 69], bass: 47, arp: [47, 54, 59, 63, 66, 71], mel: [[0, 78, 2], [2, 75, 2], [4, 71, 4], [8, 78, 4]] },
       ],
     },
   ];
@@ -457,6 +404,7 @@
   const Music = (() => {
     let ctx = null, bus = null, timer = 0, nextStepTime = 0, step = 0, activeIndex = -1, running = false;
     let noiseCache = null;
+    const BUS_GAIN = 1.65;
 
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -474,7 +422,7 @@
       try {
         const src = c.createBufferSource();
         src.buffer = getNoise(c);
-        src.playbackRate.value = rand(0.92, 1.08);
+        src.playbackRate.value = rand(0.95, 1.05);
         const f = c.createBiquadFilter();
         f.type = type;
         f.frequency.setValueAtTime(freq, t);
@@ -489,135 +437,179 @@
       } catch (e) { /* тишина */ }
     }
 
-    function kick(c, dest, t, vol) {
-      try {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(155, t);
-        o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-        o.connect(g); g.connect(dest);
-        o.start(t); o.stop(t + 0.28);
-      } catch (e) { /* тишина */ }
-      noiseHit(c, dest, t, 0.016, vol * 0.22, 'highpass', 1500, 0.7);
+    // Челеста / музыкальная шкатулка: чистые высокие частичные тона
+    function celestaNote(c, dest, freq, t, dur, vol) {
+      const partials = [[1, 1, 1], [2.01, 0.3, 0.55], [3.02, 0.11, 0.32]];
+      const total = Math.max(0.22, dur + 0.32);
+      for (const [ratio, amp, dscale] of partials) {
+        try {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq * ratio, t);
+          const end = Math.max(0.16, total * dscale);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * amp), t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+          o.connect(g); g.connect(dest);
+          o.start(t); o.stop(t + end + 0.04);
+        } catch (e) { /* тишина */ }
+      }
     }
 
-    function snare(c, dest, t, vol) {
-      noiseHit(c, dest, t, 0.15, vol, 'bandpass', 1900, 0.7);
-      try {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(185, t);
-        o.frequency.exponentialRampToValueAtTime(112, t + 0.07);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol * 0.55, t + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        o.connect(g); g.connect(dest);
-        o.start(t); o.stop(t + 0.12);
-      } catch (e) { /* тишина */ }
-    }
-
-    function clap(c, dest, t, vol) {
-      noiseHit(c, dest, t, 0.035, vol * 0.55, 'bandpass', 1350, 1.1);
-      noiseHit(c, dest, t + 0.012, 0.035, vol * 0.6, 'bandpass', 1350, 1.1);
-      noiseHit(c, dest, t + 0.025, 0.13, vol, 'bandpass', 1400, 1.0);
-    }
-
-    function hat(c, dest, t, vol, open) {
-      noiseHit(c, dest, t, open ? 0.16 : 0.032, vol, 'highpass', open ? 6200 : 7400, 0.6);
-    }
-
-    function bassNote(c, dest, freq, t, dur, vol) {
-      try {
-        const o = c.createOscillator(), sub = c.createOscillator();
-        const f = c.createBiquadFilter(), g = c.createGain(), sg = c.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(freq, t);
-        sub.type = 'sine';
-        sub.frequency.setValueAtTime(freq, t);
-        sg.gain.value = 0.6;
-        f.type = 'lowpass';
-        f.frequency.setValueAtTime(620, t);
-        f.frequency.exponentialRampToValueAtTime(210, t + dur);
-        f.Q.value = 1.1;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(f); f.connect(g);
-        sub.connect(sg); sg.connect(g);
-        g.connect(dest);
-        o.start(t); sub.start(t);
-        o.stop(t + dur + 0.03); sub.stop(t + dur + 0.03);
-      } catch (e) { /* тишина */ }
-    }
-
-    function keysNote(c, dest, freq, t, dur, vol) {
-      try {
-        const car = c.createOscillator(), mod = c.createOscillator();
-        const mg = c.createGain(), g = c.createGain();
-        car.type = 'sine';
-        car.frequency.setValueAtTime(freq, t);
-        mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * 2, t);
-        mg.gain.setValueAtTime(freq * 0.85, t);
-        mg.gain.exponentialRampToValueAtTime(Math.max(1, freq * 0.12), t + 0.2);
-        mod.connect(mg); mg.connect(car.frequency);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.012);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.42), t + 0.15);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        car.connect(g); g.connect(dest);
-        car.start(t); mod.start(t);
-        car.stop(t + dur + 0.05); mod.stop(t + dur + 0.05);
-      } catch (e) { /* тишина */ }
-    }
-
-    function leadNote(c, dest, freq, t, dur, vol) {
+    // Щипковая арфа / клавесин: мягкая атака, без низкого гула
+    function pluckNote(c, dest, freq, t, dur, vol) {
       try {
         const o = c.createOscillator(), o2 = c.createOscillator();
-        const g = c.createGain(), g2 = c.createGain();
+        const f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(freq, t);
+        o2.type = 'triangle';
+        o2.frequency.setValueAtTime(freq * 2, t);
+        g2.gain.value = 0.18;
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(2400, t);
+        f.frequency.exponentialRampToValueAtTime(800, t + Math.min(0.3, dur));
+        f.Q.value = 0.9;
+        const end = Math.max(0.18, Math.min(0.55, dur + 0.18));
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+        o.connect(f); f.connect(g);
+        o2.connect(g2); g2.connect(g);
+        g.connect(dest);
+        o.start(t); o2.start(t);
+        o.stop(t + end + 0.04); o2.stop(t + end + 0.04);
+      } catch (e) { /* тишина */ }
+    }
+
+    // Мягкие струнные (пэд): две расстроенные синусоиды, медленная атака
+    function padNote(c, dest, freq, t, dur, vol) {
+      for (const [detune, amp] of [[-5, 0.55], [6, 0.45]]) {
+        try {
+          const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, t);
+          o.detune.setValueAtTime(detune, t);
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(760, t);
+          f.Q.value = 0.5;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * amp), t + 0.28);
+          g.gain.setValueAtTime(Math.max(0.0002, vol * amp), t + Math.max(0.3, dur - 0.2));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.5);
+          o.connect(f); f.connect(g); g.connect(dest);
+          o.start(t); o.stop(t + dur + 0.55);
+        } catch (e) { /* тишина */ }
+      }
+    }
+
+    // Щипковый бас (пиццикато) в тёплой середине, не саб-бас
+    function pizzNote(c, dest, freq, t, dur, vol) {
+      try {
+        const o = c.createOscillator(), o2 = c.createOscillator();
+        const f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
         o.type = 'triangle';
         o.frequency.setValueAtTime(freq, t);
         o2.type = 'sine';
         o2.frequency.setValueAtTime(freq * 2, t);
         g2.gain.value = 0.22;
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(900, t);
+        f.frequency.exponentialRampToValueAtTime(420, t + dur);
+        const end = Math.max(0.16, dur);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.01);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.36), t + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+        o.connect(f); f.connect(g);
+        o2.connect(g2); g2.connect(g);
+        g.connect(dest);
         o.start(t); o2.start(t);
-        o.stop(t + dur + 0.04); o2.stop(t + dur + 0.04);
+        o.stop(t + end + 0.03); o2.stop(t + end + 0.03);
       } catch (e) { /* тишина */ }
     }
 
+    // Лёгкий шейкер / тамбурин
+    function shakerHit(c, dest, t, vol, long) {
+      noiseHit(c, dest, t, long ? 0.085 : 0.045, vol, 'highpass', long ? 5200 : 6000, 0.7);
+    }
+
+    // Колокольчик-искорка
+    function bellNote(c, dest, freq, t, vol) {
+      for (const [ratio, amp, dur] of [[1, 1, 0.5], [2.76, 0.5, 0.3], [5.4, 0.22, 0.18]]) {
+        try {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq * ratio, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * amp), t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(dest);
+          o.start(t); o.stop(t + dur + 0.03);
+        } catch (e) { /* тишина */ }
+      }
+    }
+
+    // Мягкий рамочный барабан на первую долю (без саб-баса)
+    function drumHit(c, dest, t, vol) {
+      try {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(168, t);
+        o.frequency.exponentialRampToValueAtTime(104, t + 0.09);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+        o.connect(g); g.connect(dest);
+        o.start(t); o.stop(t + 0.2);
+      } catch (e) { /* тишина */ }
+      noiseHit(c, dest, t, 0.03, vol * 0.25, 'bandpass', 800, 0.8);
+    }
+
     function scheduleStep(c, dest, track, idx, t, stepDur) {
-      const bar = Math.floor(idx / 16) % 4;
-      const s = idx % 16;
+      const spb = track.stepsPerBar;
+      const barIdx = Math.floor(idx / spb) % track.bars.length;
+      const s = idx % spb;
+      const bar = track.bars[barIdx];
       const at = t + ((s % 2 === 1) ? track.swing * stepDur : 0);
       const lvl = track.level || 1;
+      const L = track.levels;
 
-      if (track.kick[bar].includes(s)) kick(c, dest, at, 0.46 * lvl);
-      if (track.snare[bar].includes(s)) snare(c, dest, at, 0.19 * lvl);
-      if (track.clap[bar].includes(s)) clap(c, dest, at, 0.13 * lvl);
-      if (track.openHat[bar].includes(s)) hat(c, dest, at, 0.074 * lvl, true);
-      else if (track.hat[bar].includes(s)) hat(c, dest, at, 0.056 * lvl, false);
-      if (track.ghostHat[bar].includes(s)) hat(c, dest, at, 0.025 * lvl, false);
+      // арпеджио по восьмым
+      if (s % 2 === 0) {
+        const pair = s / 2;
+        const midi = bar.arp[pair % bar.arp.length];
+        const vel = pair === 0 ? 1 : (pair === 5 ? 0.72 : 0.85);
+        if (track.arpInst === 'celesta') celestaNote(c, dest, mtof(midi), at, stepDur * 1.5, L.arp * vel * lvl);
+        else pluckNote(c, dest, mtof(midi), at, stepDur * 1.9, L.arp * vel * lvl);
+      }
 
-      for (const ev of track.keys[bar]) {
-        if (ev[0] !== s) continue;
-        const dur = ev[1] * stepDur + 0.28;
-        track.chords[bar].forEach((m, i) => keysNote(c, dest, mtof(m), at + i * 0.012, dur, 0.058 * ev[2] * lvl));
+      // первая доля: бас-пиццикато, пэд, барабан, колокольчик
+      if (s === 0) {
+        pizzNote(c, dest, mtof(bar.bass), at, Math.min(0.42, stepDur * 5), L.bass * lvl);
+        drumHit(c, dest, at, L.drum * lvl);
+        bar.chord.forEach((m) => padNote(c, dest, mtof(m - 12), at, stepDur * spb * 0.94, L.pad * lvl));
+        bellNote(c, dest, mtof(bar.chord[bar.chord.length - 1] + 24), at, L.bell * lvl);
       }
-      for (const ev of track.bass[bar]) {
-        if (ev[0] !== s) continue;
-        bassNote(c, dest, mtof(track.roots[bar] + ev[1]), at, Math.max(0.12, ev[2] * stepDur * 0.92), 0.17 * ev[3] * lvl);
+
+      // вальсовые «пах-пах» на второй и третьей долях
+      if (s === 4 || s === 8) {
+        bar.chord.forEach((m, i) => pluckNote(c, dest, mtof(m + 12), at + i * 0.007, stepDur * 1.3, L.chick * lvl));
+        if (s === 8) pizzNote(c, dest, mtof(bar.bass + 7), at, 0.24, L.bass * 0.42 * lvl);
+        shakerHit(c, dest, at, L.shaker * 1.15 * lvl, false);
       }
-      for (const ev of track.lead[bar]) {
+
+      // лёгкий шейкер на слабых долях
+      if (s === 2 || s === 6 || s === 10) shakerHit(c, dest, at, L.shaker * lvl, s === 6);
+
+      // искорка-колокольчик в середине такта
+      if (s === 6) bellNote(c, dest, mtof(bar.chord[bar.chord.length - 1] + 36), at, L.bell * 0.55 * lvl);
+
+      // мелодия
+      for (const ev of bar.mel) {
         if (ev[0] !== s) continue;
-        leadNote(c, dest, mtof(ev[1]), at, Math.max(0.16, ev[2] * stepDur + 0.08), 0.047 * ev[3] * lvl);
+        const dur = ev[2] * stepDur + 0.14;
+        if (track.leadInst === 'pluck') pluckNote(c, dest, mtof(ev[1]), at, dur + 0.08, L.lead * lvl);
+        else celestaNote(c, dest, mtof(ev[1]), at, dur, L.lead * lvl);
       }
     }
 
@@ -643,7 +635,18 @@
       if (!bus || bus.context !== c) {
         bus = c.createGain();
         bus.gain.value = 0.0001;
-        bus.connect(Sound.getMaster());
+        // Обрезаем саб-бас и бубнёж: телефонные динамики не хрипят
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 95;
+        hp.Q.value = 0.7;
+        const shelf = c.createBiquadFilter();
+        shelf.type = 'lowshelf';
+        shelf.frequency.value = 240;
+        shelf.gain.value = -3.5;
+        bus.connect(hp);
+        hp.connect(shelf);
+        shelf.connect(Sound.getMaster());
       }
       activeIndex = clamp(Math.round(index) || 0, 0, TRACKS.length - 1);
       step = 0;
@@ -652,7 +655,7 @@
       try {
         bus.gain.cancelScheduledValues(now);
         bus.gain.setValueAtTime(0.0001, now);
-        bus.gain.linearRampToValueAtTime(1.5, now + 0.3);
+        bus.gain.linearRampToValueAtTime(BUS_GAIN, now + 0.35);
       } catch (e) { /* ок */ }
       if (!running) {
         running = true;
@@ -678,19 +681,24 @@
         try {
           const now = ctx.currentTime;
           if (typeof bus.gain.cancelAndHoldAtTime === 'function') bus.gain.cancelAndHoldAtTime(now);
-          else { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(1.5, now); }
+          else { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(BUS_GAIN, now); }
           bus.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.03, fade));
         } catch (e) { /* ок */ }
       }
     }
 
+    // Офлайн-рендер для проверки громкости и отсутствия перегруза
     async function renderOffline(trackIndex, seconds = 8) {
       const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (!OAC) return null;
       const c = new OAC(2, Math.ceil(44100 * seconds), 44100);
       const dest = c.createGain();
-      dest.gain.value = 0.62;
-      dest.connect(c.destination);
+      dest.gain.value = 0.62 * BUS_GAIN;
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 95; hp.Q.value = 0.7;
+      const shelf = c.createBiquadFilter();
+      shelf.type = 'lowshelf'; shelf.frequency.value = 240; shelf.gain.value = -3.5;
+      dest.connect(hp); hp.connect(shelf); shelf.connect(c.destination);
       const track = TRACKS[trackIndex];
       const stepDur = 60 / track.bpm / 4;
       let idx = 0;
