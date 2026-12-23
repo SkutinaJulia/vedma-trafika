@@ -797,11 +797,11 @@
       if (el) { try { el.pause(); } catch (e) { /* ок */ } el = null; }
       try {
         const a = getAudio(index);
-        try { a.pause(); a.currentTime = 0; } catch (e) { /* ок */ }
+        try { a.pause(); } catch (e) { /* ок */ }
+        try { if (a.readyState > 0 || a.currentTime > 0) a.currentTime = 0; } catch (e) { /* ок */ }
         a.volume = 0.0001;
         el = a;
         pathMode = 'element';
-        const p = a.play();
         const beginFade = () => {
           if (myToken !== token || !running || activeIndex !== index || el !== a) {
             try { a.pause(); } catch (e) { /* ок */ }
@@ -817,11 +817,23 @@
             if (i >= steps) clearTimer();
           }, 25);
         };
-        if (p && typeof p.then === 'function') {
-          p.then(beginFade).catch(() => { if (el === a) el = null; startSynth(index); });
-        } else {
-          beginFade();
-        }
+        // На медленном интернете трек может ещё грузиться: пробуем play() несколько раз,
+        // не переключаясь на синтезатор, пока трек не готов или пока не кончились попытки.
+        const attemptPlay = (left) => {
+          if (myToken !== token || !running || activeIndex !== index || el !== a || !state.soundOn) return;
+          let p;
+          try { p = a.play(); } catch (e) { p = Promise.reject(e); }
+          if (p && typeof p.then === 'function') {
+            p.then(beginFade).catch(() => {
+              if (myToken !== token || !running || activeIndex !== index || el !== a || !state.soundOn) return;
+              if (left > 0 && !a.error) window.setTimeout(() => attemptPlay(left - 1), 350);
+              else { if (el === a) { try { a.pause(); } catch (e) { /* ок */ } el = null; } startSynth(index); }
+            });
+          } else {
+            beginFade();
+          }
+        };
+        attemptPlay(28);
       } catch (e) {
         startSynth(index);
       }
@@ -2633,6 +2645,8 @@
     Sound.ensure();
     Music.resetFallback();
     Music.preload(0);
+    Music.preload(1);
+    Music.preload(2);
     state.roundId++;
     cancelScoreAnim();
     hideBanner();
