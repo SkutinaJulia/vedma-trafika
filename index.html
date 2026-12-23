@@ -87,14 +87,15 @@
         <b id="offerTime">8,0 с</b>
       </div>
 
-      <div class="track-chip" id="trackChip" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
+      <button class="track-chip" id="trackChip" type="button" aria-label="Сменить мелодию" title="Нажмите, чтобы сменить мелодию">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9.5 18V5.2L20 3.3v12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="6.6" cy="18" r="3.1" fill="currentColor"/>
           <circle cx="17.1" cy="16.1" r="3.1" fill="currentColor"/>
         </svg>
         <span id="trackName">Полночный котёл</span>
-      </div>
+        <i class="track-chip__swap" aria-hidden="true">⇄</i>
+      </button>
 
       <div class="hint" id="controlHint" aria-hidden="true">Двигайте мышью <span>или</span> <kbd>←</kbd><kbd>→</kbd></div>
 

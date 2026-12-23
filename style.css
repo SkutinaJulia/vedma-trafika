@@ -239,18 +239,25 @@ kbd{
 .app[data-mode="playing"] .offer-chip.is-on{opacity:1;transform:none}
 
 .track-chip{
-  position:absolute;right:18px;top:20px;z-index:3;
+  position:absolute;right:18px;top:20px;z-index:6;
   display:inline-flex;align-items:center;gap:7px;
-  padding:8px 12px 8px 10px;border-radius:12px;
-  background:rgba(17,8,26,.58);border:1px solid var(--line-soft);color:var(--faint);
-  font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;
+  padding:8px 11px 8px 10px;border-radius:12px;
+  background:rgba(17,8,26,.62);border:1px solid var(--line-soft);color:var(--faint);
+  font-family:var(--body);font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  opacity:0;pointer-events:none;transition:opacity .25s ease;
+  opacity:0;pointer-events:none;visibility:hidden;
+  transition:opacity .25s ease,background .2s ease,border-color .2s ease,color .2s ease,transform .2s var(--ease),visibility .25s;
+  -webkit-tap-highlight-color:transparent;
 }
 .track-chip svg{width:14px;height:14px;flex:none;color:var(--rose)}
 .track-chip span{color:var(--dim)}
-.app[data-mode="playing"] .track-chip{opacity:1}
+.track-chip__swap{font-style:normal;font-size:13px;line-height:1;opacity:.55;margin-left:1px;color:var(--rose)}
+.track-chip:hover{color:var(--ink);border-color:rgba(255,61,110,.5);background:rgba(42,21,57,.86);transform:translateY(-1px)}
+.track-chip:hover .track-chip__swap{opacity:1}
+.track-chip:active{transform:scale(.97)}
+.app[data-mode="playing"] .track-chip{opacity:1;pointer-events:auto;visibility:visible}
 .app.sound-off .track-chip svg{opacity:.35}
+.app.sound-off .track-chip__swap{opacity:.3}
 
 .skip-show{
   position:absolute;right:18px;bottom:22px;z-index:5;
@@ -656,7 +663,11 @@ kbd{
   .offer-chip{left:10px;top:12px;font-size:12px;padding:7px 9px}
   .offer-chip span{display:none}
   .hint{bottom:112px}
-  .track-chip{display:none}
+  .track-chip{
+    display:inline-flex;right:10px;top:12px;padding:7px 9px 7px 8px;font-size:11.5px;z-index:6;
+  }
+  .track-chip svg{width:13px;height:13px}
+  .track-chip__swap{font-size:12px}
   .skip-show{right:10px;bottom:16px;padding:8px 8px 8px 13px;font-size:12px}
   .stats__hero{gap:16px}
   .stats__best{padding-left:0;border-left:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 12px}

@@ -196,6 +196,7 @@
     timeLeft: CONFIG.duration,
     elapsed: 0,
     phaseIndex: 0,
+    musicChoice: 0,
 
     score: 0, leads: 0, clicks: 0, offers: 0, slivs: 0, missedLeads: 0, caught: 0,
     combo: 0, bestCombo: 0, maxMult: 1,
@@ -872,7 +873,10 @@
         if (syn.running) {
           return { running: true, activeIndex: syn.activeIndex, step: syn.step, track: TRACKS[syn.activeIndex] ? TRACKS[syn.activeIndex].name : null, mode: 'synth', path: 'synth' };
         }
-        return { running, activeIndex, step: 0, track: TRACKS[activeIndex] ? TRACKS[activeIndex].name : null, mode: fallback ? 'synth' : 'file', path: pathMode };
+        return {
+          running, activeIndex, step: 0, track: TRACKS[activeIndex] ? TRACKS[activeIndex].name : null, mode: fallback ? 'synth' : 'file', path: pathMode,
+          audio: el ? { file: String(el.currentSrc || el.src || '').split('/').pop().split('?')[0], paused: !!el.paused, time: +Number(el.currentTime || 0).toFixed(2), vol: +Number(el.volume || 0).toFixed(2) } : null,
+        };
       },
     };
   })();
@@ -1530,6 +1534,7 @@
   function beginIntermission(nextPhase) {
     state.mode = 'intermission';
     state.phaseIndex = nextPhase;
+    state.musicChoice = nextPhase;
     state.intermission = { nextPhase, t: 0, arrived: false, confettiTimer: 0 };
     app.dataset.mode = 'intermission';
     app.dataset.phase = String(nextPhase);
@@ -1570,6 +1575,7 @@
     state.shake = 0;
     state.flash = 0;
     state.phaseIndex = next;
+    state.musicChoice = next;
     app.dataset.phase = String(next);
     state.mode = 'playing';
     app.dataset.mode = 'playing';
@@ -2298,7 +2304,7 @@
 
     const p = PHASES[state.phaseIndex] || PHASES[0];
     if (force || ui.phase !== p.name) { el.phaseName.textContent = p.name; ui.phase = p.name; }
-    const track = TRACKS[clamp(state.phaseIndex, 0, TRACKS.length - 1)] || TRACKS[0];
+    const track = TRACKS[clamp(state.musicChoice, 0, TRACKS.length - 1)] || TRACKS[0];
     if (force || ui.track !== track.name) { el.trackName.textContent = track.name; ui.track = track.name; }
 
     if (force || ui.mult !== mult) {
@@ -2385,7 +2391,7 @@
     applySoundUi();
     Sound.setEnabled(state.soundOn);
     if (state.soundOn) {
-      if (state.mode === 'playing') Music.start(state.phaseIndex);
+      if (state.mode === 'playing') Music.start(state.musicChoice);
       Sound.ui();
     } else {
       Music.stop(0.05);
@@ -2579,6 +2585,7 @@
     state.timeLeft = dur;
     state.elapsed = 0;
     state.phaseIndex = 0;
+    state.musicChoice = 0;
     state.intermission = null;
 
     state.score = 0; state.leads = 0; state.clicks = 0; state.offers = 0; state.slivs = 0;
@@ -2659,7 +2666,7 @@
     app.dataset.mode = 'playing';
     lastTs = performance.now();
     arena.focus({ preventScroll: true });
-    Music.start(state.phaseIndex);
+    Music.start(state.musicChoice);
     Sound.ui();
     announce('Продолжаем.');
   }
@@ -2787,6 +2794,7 @@
 
   function setPointerFromEvent(e) {
     if (state.mode !== 'playing') return;
+    if (e.target && e.target.closest && e.target.closest('#trackChip')) return;
     const rect = canvas.getBoundingClientRect();
     const c = state.catcher;
     const margin = c.w / 2 + 10;
@@ -2901,7 +2909,26 @@
     if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
   }
 
+  // Клик по плашке с ноткой меняет мелодию по кругу
+  function cycleMusic() {
+    if (state.mode !== 'playing') return;
+    const next = (state.musicChoice + 1) % TRACKS.length;
+    state.musicChoice = next;
+    if (Music.info.running) Music.setTrack(next);
+    else Music.start(next);
+    syncHud(true);
+    pop(el.trackChip, 1.08);
+    Sound.ui();
+    announce(`Мелодия: ${TRACKS[next].name}`);
+  }
+
   function bindEvents() {
+    el.trackChip.addEventListener('pointerdown', (e) => e.stopPropagation());
+    el.trackChip.addEventListener('click', (e) => {
+      cycleMusic();
+      // после клика мышью возвращаем фокус игре, чтобы Пробел снова ставил паузу
+      if (e.detail > 0) { try { el.trackChip.blur(); } catch (err) { /* ок */ } }
+    });
     el.startBtn.addEventListener('click', () => startRound());
     el.pauseBtn.addEventListener('click', pauseGame);
     el.resumeBtn.addEventListener('click', resumeGame);
