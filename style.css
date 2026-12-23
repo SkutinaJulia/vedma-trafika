@@ -457,13 +457,14 @@ kbd{
 .hero__lead > span{display:block;width:30px;height:1.5px;flex:none;background:var(--pink);border-radius:2px}
 .hero__title{
   font-family:var(--display);font-size:clamp(56px,min(7.4vw,11.4vh),106px);
-  font-weight:800;line-height:.88;letter-spacing:-.052em;
+  font-weight:800;line-height:.95;letter-spacing:-.026em;
 }
 .hero__line{display:block;white-space:nowrap}
-.hero__line--outline{
-  padding-right:.06em;margin-top:.045em;
-  color:transparent;-webkit-text-stroke:2.4px var(--pink);
-  filter:drop-shadow(0 0 26px rgba(255,61,110,.2));
+.hero__line--accent{
+  padding-right:.06em;padding-bottom:.04em;margin-top:.01em;
+  background:linear-gradient(92deg,var(--pink) 0%,#ff6f93 46%,var(--lilac) 104%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(255,61,110,.22));
 }
 .hero__sub{
   max-width:490px;margin-top:clamp(16px,2.6vh,26px);
@@ -727,7 +728,7 @@ kbd{
 }
 @media (max-width:480px){
   .hero__title{font-size:clamp(48px,15.4vw,72px)}
-  .hero__line--outline{-webkit-text-stroke-width:2px}
+  .hero__line--accent{padding-right:.05em}
   .hero__lead{font-size:13px;gap:8px}
   .hero__lead > span{width:20px}
   .hero__cta{align-items:flex-start;flex-direction:column;gap:12px}

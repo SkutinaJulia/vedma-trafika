@@ -1771,14 +1771,19 @@
     ctx.ellipse(0, 8, w * 0.43, Math.max(6, h * 0.075), 0, 0, TAU);
     ctx.fill();
 
-    // свечение оффера
+    // свечение оффера: мягкий овал вокруг карточки, целиком затухает до нижней кромки поля
     if (offerK > 0.01) {
-      const g = ctx.createRadialGradient(0, -h * 0.45, 8, 0, -h * 0.45, w * 1.3);
-      g.addColorStop(0, `rgba(199,165,234,${0.36 * offerK})`);
-      g.addColorStop(0.5, `rgba(199,165,234,${0.13 * offerK})`);
+      const gr = w * 1.3;
+      ctx.save();
+      ctx.translate(0, -h * 0.5);
+      ctx.scale(1, 0.26);
+      const g = ctx.createRadialGradient(0, 0, 8, 0, 0, gr);
+      g.addColorStop(0, `rgba(199,165,234,${0.42 * offerK})`);
+      g.addColorStop(0.5, `rgba(199,165,234,${0.16 * offerK})`);
       g.addColorStop(1, 'rgba(199,165,234,0)');
       ctx.fillStyle = g;
-      ctx.fillRect(-w * 1.7, -h * 2.4, w * 3.4, h * 3);
+      ctx.fillRect(-gr, -gr, gr * 2, gr * 2);
+      ctx.restore();
     }
 
     // «пружинка» карточки
@@ -1895,14 +1900,15 @@
       ctx.restore();
     }
 
-    // «приёмник» на верхней кромке
+    // «приёмник» на верхней кромке: мягкий полукруг над карточкой без обрезанных краёв
     ctx.save();
-    const edgeGlow = ctx.createRadialGradient(0, -h, 2, 0, -h, w * 0.55);
+    const er = w * 0.55;
+    const edgeGlow = ctx.createRadialGradient(0, -h, 2, 0, -h, er);
     const glowCol = offerK > 0.45 ? '199,165,234' : (hurt > 0.03 ? '255,138,102' : '255,142,174');
     edgeGlow.addColorStop(0, `rgba(${glowCol},${0.32 + offerK * 0.16})`);
     edgeGlow.addColorStop(1, `rgba(${glowCol},0)`);
     ctx.fillStyle = edgeGlow;
-    ctx.fillRect(-w * 0.5, -h - 14, w, 22);
+    ctx.fillRect(-er, -h - er, er * 2, er + 10);
     ctx.restore();
 
     ctx.restore();
@@ -2261,15 +2267,20 @@
       ctx.translate((Math.random() - 0.5) * state.shake * 1.25, (Math.random() - 0.5) * state.shake);
     }
 
-    // мягкое сияние под сайтом во время оффера
+    // мягкое сияние под сайтом во время оффера: овал, который полностью затухает до краёв поля
     if (state.mode !== 'menu' && state.offerTime > 0) {
       const c = state.catcher;
-      const g = ctx.createRadialGradient(c.x, c.y + c.h * 0.4, 10, c.x, c.y + c.h * 0.4, c.w * 2.1);
-      g.addColorStop(0, 'rgba(199,165,234,.2)');
-      g.addColorStop(0.55, 'rgba(199,165,234,.06)');
+      const gr = c.w * 1.9;
+      ctx.save();
+      ctx.translate(c.x, c.y + c.h * 0.2);
+      ctx.scale(1, 0.24);
+      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, gr);
+      g.addColorStop(0, 'rgba(199,165,234,.26)');
+      g.addColorStop(0.55, 'rgba(199,165,234,.08)');
       g.addColorStop(1, 'rgba(199,165,234,0)');
       ctx.fillStyle = g;
-      ctx.fillRect(0, Math.max(0, c.y - c.h * 1.6), W, H - Math.max(0, c.y - c.h * 1.6));
+      ctx.fillRect(-gr, -gr, gr * 2, gr * 2);
+      ctx.restore();
     }
 
     for (const t of state.tokens) drawToken(t);
